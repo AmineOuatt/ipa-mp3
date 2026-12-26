@@ -57,14 +57,14 @@ class _AboutScreenState extends State<AboutScreen> {
               width: 88,
               height: 88,
               decoration: BoxDecoration(
-                color: AppColors.primaryGreen.withAlpha(40),
+                color: AppColors.primary.withAlpha(40),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primaryGreen, width: 2),
+                border: Border.all(color: AppColors.primary, width: 2),
               ),
               child: const Icon(
                 Icons.graphic_eq_rounded,
                 size: 48,
-                color: AppColors.primaryGreen,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 16),
@@ -85,7 +85,7 @@ class _AboutScreenState extends State<AboutScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white10),
               ),
@@ -141,7 +141,7 @@ class _AboutScreenState extends State<AboutScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: AppColors.primaryGreen),
+        Icon(icon, size: 20, color: AppColors.primary),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

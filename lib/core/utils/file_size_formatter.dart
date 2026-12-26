@@ -1,4 +1,5 @@
-String formatFileSize(int bytes) {
+/// For example `1.5 MB`. Large numbers have no decimal, unless [exact].
+String formatFileSize(int bytes, {bool exact = false}) {
   if (bytes <= 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];
   double size = bytes.toDouble();
@@ -7,5 +8,6 @@ String formatFileSize(int bytes) {
     size /= 1024;
     unit++;
   }
-  return '${size.toStringAsFixed(size < 10 && unit > 0 ? 1 : 0)} ${units[unit]}';
+  final decimals = unit > 0 && (exact || size < 10) ? 1 : 0;
+  return '${size.toStringAsFixed(decimals)} ${units[unit]}';
 }

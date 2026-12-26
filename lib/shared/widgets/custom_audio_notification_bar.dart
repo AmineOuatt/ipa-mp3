@@ -5,21 +5,12 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/duration_formatter.dart';
-import '../../main.dart';
+import '../../services/audio_handler.dart';
 
-/// A custom Flutter notification widget bar providing full playback control:
-/// - Stop
-/// - Pass 5s (Rewind -5s and Fast Forward +5s)
-/// - Swap between audios (Skip Next and Skip Previous)
-/// - Play / Pause toggle
-/// - Tap to jump to full player
+/// The small player at the bottom of the other screens. Tapping its title goes
+/// back to the main screen.
 class CustomAudioNotificationBar extends StatelessWidget {
-  final bool showOpenPlayerButton;
-
-  const CustomAudioNotificationBar({
-    super.key,
-    this.showOpenPlayerButton = true,
-  });
+  const CustomAudioNotificationBar({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -52,10 +43,10 @@ class CustomAudioNotificationBar extends StatelessWidget {
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E1E),
+                  color: AppColors.card,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: AppColors.primaryGreen.withAlpha(70),
+                    color: AppColors.primary.withAlpha(70),
                     width: 1,
                   ),
                   boxShadow: [
@@ -90,7 +81,7 @@ class CustomAudioNotificationBar extends StatelessWidget {
                             value: progress,
                             minHeight: 2.5,
                             backgroundColor: Colors.white10,
-                            color: AppColors.primaryGreen,
+                            color: AppColors.primary,
                           ),
                         );
                       },
@@ -107,14 +98,14 @@ class CustomAudioNotificationBar extends StatelessWidget {
                               width: 38,
                               height: 38,
                               decoration: BoxDecoration(
-                                color: AppColors.primaryGreen.withAlpha(30),
+                                color: AppColors.primary.withAlpha(30),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Icon(
                                 isPlaying
                                     ? Icons.music_note_rounded
                                     : Icons.pause_rounded,
-                                color: AppColors.primaryGreen,
+                                color: AppColors.primary,
                                 size: 22,
                               ),
                             ),
@@ -163,7 +154,7 @@ class CustomAudioNotificationBar extends StatelessWidget {
                             ),
                           ),
 
-                          // Controls: Prev, -5s, Play/Pause, +5s, Next, Stop
+                          // Controls: Prev, -5s, Play/Pause, +5s, Next
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -206,7 +197,7 @@ class CustomAudioNotificationBar extends StatelessWidget {
                                 width: 34,
                                 height: 34,
                                 decoration: const BoxDecoration(
-                                  color: AppColors.primaryGreen,
+                                  color: AppColors.primary,
                                   shape: BoxShape.circle,
                                 ),
                                 child: IconButton(

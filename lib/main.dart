@@ -1,5 +1,5 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/foundation.dart';
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio/just_audio.dart';
@@ -12,59 +12,45 @@ import 'services/audio_handler.dart';
 import 'services/download_service.dart';
 import 'services/notification_service.dart';
 
-export 'services/audio_handler.dart' show appPlayer, appAudioHandler;
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final player = AudioPlayer();
-  if (!kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS)) {
-    try {
-      appAudioHandler = await AudioService.init(
-        builder: () => AppAudioHandler(player),
-        config: const AudioServiceConfig(
-          androidNotificationChannelId: 'com.example.mp3.channel.audio',
-          androidNotificationChannelName: 'MP360 Playback',
-          androidNotificationChannelDescription:
-              'MP360 Audio Player Background Controls',
-          androidNotificationIcon: 'drawable/ic_stat_music',
-          fastForwardInterval: Duration(seconds: 5),
-          rewindInterval: Duration(seconds: 5),
-          androidStopForegroundOnPause: false,
-          androidNotificationOngoing: false,
-          androidResumeOnClick: true,
-        ),
-      );
-      appPlayer = appAudioHandler!.player;
-    } catch (e) {
-      debugPrint('AudioService init failed: $e');
-      appAudioHandler = null;
-      appPlayer = player;
-    }
-  } else {
-    appAudioHandler = null;
-    appPlayer = player;
-  }
-
+  appPlayer = AudioPlayer();
   try {
-    if (!kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS)) {
-      await NotificationService().init();
-    }
+    appAudioHandler = await AudioService.init(
+      builder: () => AppAudioHandler(appPlayer),
+      config: const AudioServiceConfig(
+        androidNotificationChannelId: 'com.example.mp3.channel.audio',
+        androidNotificationChannelName: 'MP360 Playback',
+        androidNotificationChannelDescription:
+            'MP360 Audio Player Background Controls',
+        androidNotificationIcon: 'drawable/ic_stat_music',
+        fastForwardInterval: Duration(seconds: 5),
+        rewindInterval: Duration(seconds: 5),
+        // Samsung and Xiaomi phones close the app if this stops on a pause.
+        androidStopForegroundOnPause: false,
+      ),
+    );
   } catch (e) {
-    debugPrint('Notification init skipped: $e');
+    debugPrint('AudioService init failed: $e');
+    await _try('Audio session', () async {
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.music());
+    });
   }
-
-  try {
-    await DownloadService.instance.init();
-  } catch (e) {
-    debugPrint('DownloadService init skipped: $e');
-  }
+  await _try('Notifications', NotificationService().init);
+  await _try('Downloads', DownloadService.instance.init);
 
   runApp(const AudioRepeaterApp());
+}
+
+/// The app can open without this [part], so a failure is only written down.
+Future<void> _try(String part, Future<void> Function() start) async {
+  try {
+    await start();
+  } catch (e) {
+    debugPrint('$part init skipped: $e');
+  }
 }
 
 class AudioRepeaterApp extends StatefulWidget {

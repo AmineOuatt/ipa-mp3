@@ -1,173 +1,160 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-import '../core/constants/audio_constants.dart';
+import '../core/utils/duration_formatter.dart';
+import 'loop_player.dart';
 
+/// The notification of the downloads, and a plain one for the player that is
+/// used only when the media controls could not start.
 class NotificationService {
-  static final NotificationService _instance = NotificationService._internal();
-  static const channelId = AudioConstants.notificationChannelId;
-  static const channelName = AudioConstants.notificationChannelName;
-  static const notificationId = AudioConstants.notificationId;
+  NotificationService._();
 
-  final FlutterLocalNotificationsPlugin _plugin =
-      FlutterLocalNotificationsPlugin();
+  static final _instance = NotificationService._();
 
-  Function(String action)? _actionCallback;
+  factory NotificationService() => _instance;
 
-  NotificationService._internal();
+  static const _channelId = 'audio_playback';
+  static const _channelName = 'Audio Playback';
+  static const _playbackId = 1;
+  static const _downloadId = 2001;
 
-  factory NotificationService() {
-    return _instance;
-  }
+  static const _back = 'prev_segment';
+  static const _playPause = 'play_pause';
+  static const _forward = 'next_segment';
+  static const _stop = 'stop';
 
-  void setActionCallback(Function(String action) callback) {
-    _actionCallback = callback;
-  }
+  final _plugin = FlutterLocalNotificationsPlugin();
+  void Function(String action)? _onAction;
 
   Future<void> init() async {
-    const AndroidInitializationSettings android = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
-    );
-    const DarwinInitializationSettings ios = DarwinInitializationSettings(
-      requestSoundPermission: false,
-      requestBadgePermission: false,
-      requestAlertPermission: false,
-    );
-    const InitializationSettings settings = InitializationSettings(
-      android: android,
-      iOS: ios,
-    );
-
     await _plugin.initialize(
-      settings,
-      onDidReceiveNotificationResponse: _onNotificationResponse,
+      const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestSoundPermission: false,
+          requestBadgePermission: false,
+          requestAlertPermission: false,
+        ),
+      ),
+      onDidReceiveNotificationResponse: (response) {
+        final action = response.actionId;
+        if (action != null && action.isNotEmpty) _onAction?.call(action);
+      },
     );
 
-    // Create notification channel for Android
-    const AndroidNotificationChannel channel = AndroidNotificationChannel(
-      channelId,
-      channelName,
-      importance: Importance.low,
-      enableVibration: false,
-      playSound: false,
-    );
-
-    final androidImplementation = _plugin
+    final android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
-
-    await androidImplementation?.createNotificationChannel(channel);
+    await android?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        _channelId,
+        _channelName,
+        importance: Importance.low,
+        enableVibration: false,
+        playSound: false,
+      ),
+    );
     try {
-      await androidImplementation?.requestNotificationsPermission();
+      await android?.requestNotificationsPermission();
     } catch (e) {
       debugPrint('Notification permission request skipped/failed: $e');
     }
   }
 
-  Future<void> showPlaybackNotification({
+  /// Shows what [player] plays, for as long as it plays. [title] gives the name
+  /// of the open audio, or null when there is none.
+  void followPlayer(LoopPlayer player, {required String? Function() title}) {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+
+    _onAction = (action) {
+      switch (action) {
+        case _playPause:
+          player.isPlaying ? player.pause() : player.play();
+        case _back:
+          player.skip(const Duration(seconds: -5));
+        case _forward:
+          player.skip(const Duration(seconds: 5));
+        case _stop:
+          player.stop();
+          _plugin.cancel(_playbackId);
+      }
+    };
+
+    player.addListener(() {
+      final name = title();
+      if (!player.isPlaying) {
+        _plugin.cancel(_playbackId);
+      } else if (name != null) {
+        final position = formatDurationWithMs(player.position);
+        final duration = formatDurationWithMs(player.duration);
+        _showPlayback(name, 'Playing • $position / $duration');
+      }
+    });
+  }
+
+  Future<void> _showPlayback(String title, String subtitle) {
+    AndroidNotificationAction action(String id, String label) =>
+        AndroidNotificationAction(
+          id,
+          label,
+          showsUserInterface: true,
+          cancelNotification: id == _stop,
+        );
+
+    return _plugin.show(
+      _playbackId,
+      title,
+      subtitle,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          importance: Importance.low,
+          priority: Priority.low,
+          playSound: false,
+          actions: [
+            action(_back, 'Previous'),
+            action(_playPause, 'Pause'),
+            action(_forward, 'Next'),
+            action(_stop, 'Stop'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Shows the [progress] of the downloads, from 0 to 100.
+  Future<void> showDownload({
     required String title,
     required String subtitle,
-    required bool isPlaying,
-  }) async {
-    final List<AndroidNotificationAction> actions = [
-      const AndroidNotificationAction(
-        AudioConstants.actionPrevSegment,
-        'Previous',
-        showsUserInterface: true,
-        cancelNotification: false,
-      ),
-      AndroidNotificationAction(
-        AudioConstants.actionPlayPause,
-        isPlaying ? 'Pause' : 'Play',
-        showsUserInterface: true,
-        cancelNotification: false,
-      ),
-      const AndroidNotificationAction(
-        AudioConstants.actionNextSegment,
-        'Next',
-        showsUserInterface: true,
-        cancelNotification: false,
-      ),
-      const AndroidNotificationAction(
-        AudioConstants.actionStop,
-        'Stop',
-        showsUserInterface: true,
-        cancelNotification: true,
-      ),
-    ];
-
-    final androidDetails = AndroidNotificationDetails(
-      channelId,
-      channelName,
-      importance: Importance.low,
-      priority: Priority.low,
-      showProgress: false,
-      playSound: false,
-      actions: actions,
-    );
-
-    final iosDetails = DarwinNotificationDetails(
-      presentAlert: false,
-      presentBadge: false,
-      presentSound: false,
-      subtitle: subtitle,
-    );
-
-    final NotificationDetails details = NotificationDetails(
-      android: androidDetails,
-      iOS: iosDetails,
-    );
-
-    await _plugin.show(notificationId, title, subtitle, details);
-  }
-
-  Future<void> cancelNotification() async {
-    await _plugin.cancel(notificationId);
-  }
-
-  static const int downloadNotificationId = 2001;
-
-  Future<void> showDownloadNotification({
-    required String title,
-    required String subtitle,
-    int? progress,
-    int? maxProgress,
-  }) async {
-    final androidDetails = AndroidNotificationDetails(
-      channelId,
-      channelName,
-      importance: Importance.low,
-      priority: Priority.low,
-      showProgress: progress != null,
-      maxProgress: maxProgress ?? 100,
-      progress: progress ?? 0,
-      playSound: false,
-      ongoing: progress != null && progress < (maxProgress ?? 100),
-    );
-
-    final NotificationDetails details = NotificationDetails(
-      android: androidDetails,
-      iOS: DarwinNotificationDetails(
-        presentAlert: false,
-        presentBadge: false,
-        presentSound: false,
-        subtitle: subtitle,
+    required int progress,
+  }) {
+    return _plugin.show(
+      _downloadId,
+      title,
+      subtitle,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          importance: Importance.low,
+          priority: Priority.low,
+          showProgress: true,
+          maxProgress: 100,
+          progress: progress,
+          playSound: false,
+          ongoing: progress < 100,
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: false,
+          presentBadge: false,
+          presentSound: false,
+          subtitle: subtitle,
+        ),
       ),
     );
-
-    await _plugin.show(downloadNotificationId, title, subtitle, details);
   }
 
-  Future<void> cancelDownloadNotification() async {
-    await _plugin.cancel(downloadNotificationId);
-  }
-
-  void _onNotificationResponse(NotificationResponse response) {
-    final actionId = response.actionId;
-    if (actionId != null && actionId.isNotEmpty && _actionCallback != null) {
-      debugPrint("Notification action triggered: $actionId");
-      _actionCallback!(actionId);
-    }
-  }
+  Future<void> cancelDownload() => _plugin.cancel(_downloadId);
 }

@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../core/utils/audio_path.dart';
 import 'widget_service.dart';
 
 class AppAudioHandler extends BaseAudioHandler with SeekHandler {
@@ -13,7 +12,6 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   String? _mediaId;
   String? _mediaTitle;
   String? _mediaArtist;
-  Uri? _mediaArtUri;
 
   AppAudioHandler(this._player) {
     _player.playerStateStream.listen(_broadcastPlaybackState);
@@ -33,37 +31,20 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     AudioSession.instance
         .then((session) async {
           await session.configure(const AudioSessionConfiguration.music());
-          session.becomingNoisyEventStream.listen((_) {
-            _player.pause();
-          });
-          session.interruptionEventStream.listen((event) {
-            if (event.begin) {
-              switch (event.type) {
-                case AudioInterruptionType.duck:
-                  _player.setVolume(0.5);
-                  break;
-                case AudioInterruptionType.pause:
-                case AudioInterruptionType.unknown:
-                  _player.pause();
-                  break;
-              }
-            } else {
-              switch (event.type) {
-                case AudioInterruptionType.duck:
-                  _player.setVolume(1.0);
-                  break;
-                case AudioInterruptionType.pause:
-                  _player.play();
-                  break;
-                case AudioInterruptionType.unknown:
-                  break;
-              }
-            }
-          });
+          session.interruptionEventStream.listen(onInterruption);
         })
         .catchError((e) {
           debugPrint('AudioSession error: $e');
         });
+  }
+
+  /// Lowers the volume while another app speaks. The player itself pauses during
+  /// a call, and continues after it only if it was playing.
+  @visibleForTesting
+  void onInterruption(AudioInterruptionEvent event) {
+    if (event.type == AudioInterruptionType.duck) {
+      _player.setVolume(event.begin ? 0.5 : 1);
+    }
   }
 
   AudioPlayer get player => _player;
@@ -72,14 +53,11 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     required String id,
     required String title,
     String? artist,
-    Uri? artUri,
-    Duration? duration,
   }) async {
     _mediaId = id;
     _mediaTitle = title;
     _mediaArtist = artist;
-    _mediaArtUri = artUri;
-    _publishMediaItem(duration: duration ?? _player.duration);
+    _publishMediaItem(duration: _player.duration);
   }
 
   void _publishMediaItem({Duration? duration}) {
@@ -88,13 +66,7 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     if (id == null || title == null) return;
 
     mediaItem.add(
-      MediaItem(
-        id: id,
-        title: title,
-        artist: _mediaArtist,
-        artUri: _mediaArtUri,
-        duration: duration,
-      ),
+      MediaItem(id: id, title: title, artist: _mediaArtist, duration: duration),
     );
 
     WidgetService.updateWidget(
@@ -162,13 +134,9 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
         _player.processingState == ProcessingState.completed) {
       if (_mediaId != null && _mediaId!.isNotEmpty) {
         final resumePos = _player.position;
-        final sourceUri =
-            _mediaId!.startsWith('http://') || _mediaId!.startsWith('https://')
-            ? Uri.parse(_mediaId!)
-            : Uri.file(_mediaId!);
         try {
           await _player.setAudioSource(
-            AudioSource.uri(sourceUri),
+            AudioSource.uri(audioUri(_mediaId!)),
             initialPosition: resumePos,
           );
         } catch (e) {
@@ -238,23 +206,14 @@ AudioPlayer? _appPlayer;
 AudioPlayer get appPlayer => _appPlayer ??= AudioPlayer();
 set appPlayer(AudioPlayer player) => _appPlayer = player;
 
-bool get useIosMediaControls => !kIsWeb && Platform.isIOS;
-bool get isAudioServiceSupported =>
-    !kIsWeb && (Platform.isAndroid || Platform.isIOS);
-
 Future<void> publishNowPlayingMetadata({
   required String id,
   required String title,
   String? artist,
-  Duration? duration,
 }) async {
-  final handler = appAudioHandler;
-  if (handler == null) return;
-
-  await handler.publishNowPlaying(
+  await appAudioHandler?.publishNowPlaying(
     id: id,
     title: title,
     artist: artist,
-    duration: duration,
   );
 }

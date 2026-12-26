@@ -9,7 +9,7 @@ class WidgetService {
     required String artist,
     required bool isPlaying,
   }) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (defaultTargetPlatform != TargetPlatform.android) return;
     try {
       await HomeWidget.saveWidgetData<String>('title', title);
       await HomeWidget.saveWidgetData<String>('artist', artist);
@@ -24,7 +24,7 @@ class WidgetService {
   }
 
   static Future<void> clearWidget() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (defaultTargetPlatform != TargetPlatform.android) return;
     try {
       await HomeWidget.saveWidgetData<String>('title', 'MP360');
       await HomeWidget.saveWidgetData<String>('artist', 'No Audio Playing');

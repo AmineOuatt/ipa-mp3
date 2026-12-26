@@ -58,7 +58,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _buildSectionHeader(l10n?.language ?? 'Language'),
           Container(
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -74,7 +74,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   value: 'en',
                   groupValue: _currentLanguage,
-                  activeColor: AppColors.primaryGreen,
+                  activeColor: AppColors.primary,
                   onChanged: (val) {
                     if (val != null) _setLanguage(val);
                   },
@@ -91,7 +91,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   value: 'ar',
                   groupValue: _currentLanguage,
-                  activeColor: AppColors.primaryGreen,
+                  activeColor: AppColors.primary,
                   onChanged: (val) {
                     if (val != null) _setLanguage(val);
                   },
@@ -106,7 +106,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -124,7 +124,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 12),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryGreen,
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.black,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -153,13 +153,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _buildSectionHeader('Downloads'),
           Container(
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
             ),
             child: ListTile(
               leading: const Icon(
                 Icons.cloud_download_rounded,
-                color: AppColors.primaryGreen,
+                color: AppColors.primary,
               ),
               title: Text(
                 l10n?.youtubeDownload ?? 'YouTube Audio Download',
@@ -184,14 +184,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _buildSectionHeader(l10n?.about ?? 'About'),
           Container(
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
             ),
             child: ListTile(
-              leading: const Icon(
-                Icons.info_outline,
-                color: AppColors.primaryGreen,
-              ),
+              leading: const Icon(Icons.info_outline, color: AppColors.primary),
               title: Text(
                 l10n?.aboutTitle ?? 'About MP360',
                 style: const TextStyle(color: Colors.white),
@@ -216,7 +213,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Text(
         title,
         style: const TextStyle(
-          color: AppColors.primaryGreen,
+          color: AppColors.primary,
           fontSize: 14,
           fontWeight: FontWeight.bold,
           letterSpacing: 0.5,

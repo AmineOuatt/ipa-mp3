@@ -60,7 +60,6 @@
                 <action android:name="com.example.mp3.WIDGET_NEXT" />
                 <action android:name="com.example.mp3.WIDGET_REWIND" />
                 <action android:name="com.example.mp3.WIDGET_FORWARD" />
-                <action android:name="com.example.mp3.WIDGET_STOP" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

@@ -1,4 +1,8 @@
+import '../core/utils/audio_path.dart';
 import 'loop_bookmark.dart';
+
+/// Where a recitation comes from, to find it again in the Quran browser.
+typedef AudioSourceInfo = ({String reciter, String? surah, String? surahId});
 
 class SavedAudioEntry {
   final String path;
@@ -20,6 +24,32 @@ class SavedAudioEntry {
     this.sourceSurahId,
     this.playlistIndex,
   }) : segments = segments ?? [];
+
+  bool get isOnline => isOnlinePath(path);
+
+  /// Null when it is not known. Older entries have it only in their name, as
+  /// "Reciter - Surah".
+  AudioSourceInfo? get source {
+    var reciter = sourceReciterName?.trim() ?? '';
+    var surah = sourceSurahName;
+    final [first, ...rest] = name.split(' - ');
+    if (reciter.isEmpty && rest.isNotEmpty) {
+      reciter = first.trim();
+      if (surah == null || surah.trim().isEmpty) {
+        surah = rest.join(' - ').trim();
+      }
+    }
+    if (reciter.isEmpty) return null;
+    return (reciter: reciter, surah: surah, surahId: sourceSurahId);
+  }
+
+  /// Copies what [other] knows about the reciter and the surah.
+  void completeSource(SavedAudioEntry other) {
+    String? known(String? value) => value?.isNotEmpty == true ? value : null;
+    sourceReciterName = known(other.sourceReciterName) ?? sourceReciterName;
+    sourceSurahName = known(other.sourceSurahName) ?? sourceSurahName;
+    sourceSurahId = known(other.sourceSurahId) ?? sourceSurahId;
+  }
 
   int get sortIndex {
     if (playlistIndex != null) return playlistIndex!;
