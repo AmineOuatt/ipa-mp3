@@ -9,6 +9,7 @@ import '../../../../services/download_service.dart';
 import '../../../../shared/widgets/custom_audio_notification_bar.dart';
 import '../widgets/download_controls.dart';
 import '../widgets/download_folder_dialog.dart';
+import '../widgets/download_message.dart';
 import '../widgets/download_task_tile.dart';
 import '../widgets/downloads_builder.dart';
 import '../widgets/youtube_previews.dart';
@@ -86,11 +87,9 @@ class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
 
   void _downloadVideo(Video video) {
     _downloadService.enqueueSingleDownload(video: video);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Downloading: ${video.title}'),
-        backgroundColor: AppColors.primary,
-      ),
+    showDownloadMessage(
+      ScaffoldMessenger.of(context),
+      'Downloading: ${video.title}',
     );
     setState(() {
       _video = null;

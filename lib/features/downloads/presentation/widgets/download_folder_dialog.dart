@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import 'queued_message.dart';
+import 'download_message.dart';
 
 /// Asks in which folder to put many downloads, starts them with [start], and
 /// says how many there are. Returns false if the user cancels.
@@ -68,12 +68,12 @@ Future<bool> downloadAsFolder(
   final result = await start(folder);
   final skipped = result['skipped'] ?? 0;
   final remaining = result['remaining'] ?? 0;
-  showQueuedMessage(
+  showDownloadMessage(
     messenger,
-    navigator,
     skipped > 0
         ? '$skipped already downloaded, $remaining remaining'
         : message(remaining, folder),
+    navigator: navigator,
   );
   return true;
 }

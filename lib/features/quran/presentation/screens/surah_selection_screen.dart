@@ -12,8 +12,8 @@ import '../../../../services/audio_handler.dart';
 import '../../../../services/download_service.dart';
 import '../../../../shared/widgets/custom_audio_notification_bar.dart';
 import '../../../downloads/presentation/widgets/download_folder_dialog.dart';
+import '../../../downloads/presentation/widgets/download_message.dart';
 import '../../../downloads/presentation/widgets/download_queue_sheet.dart';
-import '../../../downloads/presentation/widgets/queued_message.dart';
 import '../recorded_suwar.dart';
 import '../widgets/quran_search_box.dart';
 import '../widgets/surah_tile.dart';
@@ -165,11 +165,10 @@ class _SurahSelectionScreenState extends State<SurahSelectionScreen> {
       audioUrl: url,
     );
     if (!mounted) return;
-    showQueuedMessage(
+    showDownloadMessage(
       ScaffoldMessenger.of(context),
-      Navigator.of(context),
       'Added to download queue: ${surah['name']}',
-      duration: const Duration(seconds: 3),
+      navigator: Navigator.of(context),
     );
   }
 
