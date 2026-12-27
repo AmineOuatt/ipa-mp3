@@ -8,6 +8,16 @@ import 'widget_service.dart';
 
 class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   static const _skip = Duration(seconds: 5);
+  static const _back = MediaControl(
+    androidIcon: 'drawable/ic_replay_5',
+    label: 'Back 5 seconds',
+    action: MediaAction.rewind,
+  );
+  static const _forward = MediaControl(
+    androidIcon: 'drawable/ic_forward_5',
+    label: 'Forward 5 seconds',
+    action: MediaAction.fastForward,
+  );
 
   final AudioPlayer _player;
 
@@ -103,9 +113,9 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
       playbackState.value.copyWith(
         controls: [
           MediaControl.skipToPrevious,
-          MediaControl.rewind,
+          _back,
           state.playing ? MediaControl.pause : MediaControl.play,
-          MediaControl.fastForward,
+          _forward,
           MediaControl.skipToNext,
           MediaControl.stop,
         ],
@@ -115,7 +125,8 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
           MediaAction.seekBackward,
           MediaAction.setSpeed,
         },
-        androidCompactActionIndices: const [0, 2, 4],
+        // The small notification only has room for three buttons.
+        androidCompactActionIndices: const [1, 2, 3],
         processingState: _mapProcessingState(state.processingState),
         playing: state.playing,
         updatePosition: _player.position,

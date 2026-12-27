@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icons of the notification are only named in the Dart code. Without this
+     file the release build takes them for unused and removes them, and Android
+     then shows a notification without any controls. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_*,@drawable/audio_service_*,@mipmap/ic_launcher" />
