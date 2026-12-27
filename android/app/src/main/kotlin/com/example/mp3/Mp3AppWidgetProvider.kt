@@ -18,7 +18,6 @@ class Mp3AppWidgetProvider : HomeWidgetProvider() {
         const val ACTION_NEXT = "com.example.mp3.WIDGET_NEXT"
         const val ACTION_REWIND = "com.example.mp3.WIDGET_REWIND"
         const val ACTION_FORWARD = "com.example.mp3.WIDGET_FORWARD"
-        const val ACTION_STOP = "com.example.mp3.WIDGET_STOP"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -29,7 +28,6 @@ class Mp3AppWidgetProvider : HomeWidgetProvider() {
             ACTION_NEXT -> sendMediaKeyEvent(context, KeyEvent.KEYCODE_MEDIA_NEXT)
             ACTION_REWIND -> sendMediaKeyEvent(context, KeyEvent.KEYCODE_MEDIA_REWIND)
             ACTION_FORWARD -> sendMediaKeyEvent(context, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD)
-            ACTION_STOP -> sendMediaKeyEvent(context, KeyEvent.KEYCODE_MEDIA_STOP)
         }
     }
 

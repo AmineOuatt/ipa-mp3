@@ -1,12 +1,9 @@
-String formatDurationWithMs(Duration d) {
-  final minutes = d.inMinutes;
-  final seconds = d.inSeconds % 60;
-  final ms = (d.inMilliseconds % 1000) ~/ 100;
-  return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}.$ms';
-}
+/// For example `03:25`.
+String formatDuration(Duration d) =>
+    '${_twoDigits(d.inMinutes)}:${_twoDigits(d.inSeconds % 60)}';
 
-String formatDuration(Duration d) {
-  final minutes = d.inMinutes;
-  final seconds = d.inSeconds % 60;
-  return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
-}
+/// For example `03:25.4`.
+String formatDurationWithMs(Duration d) =>
+    '${formatDuration(d)}.${(d.inMilliseconds % 1000) ~/ 100}';
+
+String _twoDigits(int number) => number.toString().padLeft(2, '0');

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/custom_audio_notification_bar.dart';
@@ -43,7 +44,7 @@ class _AboutScreenState extends State<AboutScreen> {
       backgroundColor: AppColors.background,
       bottomNavigationBar: const CustomAudioNotificationBar(),
       appBar: AppBar(
-        title: Text(l10n?.aboutTitle ?? 'About MP360'),
+        title: Text(l10n.aboutTitle),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -57,19 +58,19 @@ class _AboutScreenState extends State<AboutScreen> {
               width: 88,
               height: 88,
               decoration: BoxDecoration(
-                color: AppColors.primaryGreen.withAlpha(40),
+                color: AppColors.primary.withAlpha(40),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primaryGreen, width: 2),
+                border: Border.all(color: AppColors.primary, width: 2),
               ),
               child: const Icon(
                 Icons.graphic_eq_rounded,
                 size: 48,
-                color: AppColors.primaryGreen,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              l10n?.appTitle ?? 'MP360',
+              l10n.appTitle,
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 24,
@@ -78,14 +79,14 @@ class _AboutScreenState extends State<AboutScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              '${l10n?.version ?? "Version"} $_version (build $_buildNumber)',
+              '${l10n.version} $_version (build $_buildNumber)',
               style: const TextStyle(color: Colors.grey, fontSize: 14),
             ),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white10),
               ),
@@ -93,8 +94,7 @@ class _AboutScreenState extends State<AboutScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n?.aboutDescription ??
-                        'MP360 is an advanced audio player designed for Quran recitations and lectures with precise A-B segment looper, reciter browser, and YouTube audio download.',
+                    l10n.aboutDescription,
                     style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 14,
@@ -104,19 +104,19 @@ class _AboutScreenState extends State<AboutScreen> {
                   const Divider(color: Colors.white12, height: 28),
                   _buildInfoRow(
                     icon: Icons.person_outline,
-                    label: l10n?.developer ?? 'Developer',
-                    value: l10n?.developerName ?? 'Amine & DeepMind Assistant',
+                    label: l10n.developer,
+                    value: l10n.developerName,
                   ),
                   const SizedBox(height: 12),
                   _buildInfoRow(
                     icon: Icons.code_rounded,
-                    label: l10n?.sourceCode ?? 'Source Code',
+                    label: l10n.sourceCode,
                     value: 'github.com/AmineOuatt/ipa-mp3',
                   ),
                   const SizedBox(height: 12),
                   _buildInfoRow(
                     icon: Icons.email_outlined,
-                    label: l10n?.contact ?? 'Contact & Feedback',
+                    label: l10n.contact,
                     value: 'amine.dev@example.com',
                   ),
                 ],
@@ -141,7 +141,7 @@ class _AboutScreenState extends State<AboutScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: AppColors.primaryGreen),
+        Icon(icon, size: 20, color: AppColors.primary),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

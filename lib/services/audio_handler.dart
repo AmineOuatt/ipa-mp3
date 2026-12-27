@@ -1,19 +1,23 @@
-import 'dart:io';
-
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../core/utils/audio_path.dart';
 import 'widget_service.dart';
 
 class AppAudioHandler extends BaseAudioHandler with SeekHandler {
+  static const _skip = Duration(seconds: 5);
+
   final AudioPlayer _player;
 
   String? _mediaId;
   String? _mediaTitle;
   String? _mediaArtist;
-  Uri? _mediaArtUri;
+
+  VoidCallback? onSkipToNext;
+  VoidCallback? onSkipToPrevious;
+  VoidCallback? onStopRequested;
 
   AppAudioHandler(this._player) {
     _player.playerStateStream.listen(_broadcastPlaybackState);
@@ -66,19 +70,15 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
         });
   }
 
-  AudioPlayer get player => _player;
-
   Future<void> publishNowPlaying({
     required String id,
     required String title,
     String? artist,
-    Uri? artUri,
     Duration? duration,
   }) async {
     _mediaId = id;
     _mediaTitle = title;
     _mediaArtist = artist;
-    _mediaArtUri = artUri;
     _publishMediaItem(duration: duration ?? _player.duration);
   }
 
@@ -88,13 +88,7 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     if (id == null || title == null) return;
 
     mediaItem.add(
-      MediaItem(
-        id: id,
-        title: title,
-        artist: _mediaArtist,
-        artUri: _mediaArtUri,
-        duration: duration,
-      ),
+      MediaItem(id: id, title: title, artist: _mediaArtist, duration: duration),
     );
 
     WidgetService.updateWidget(
@@ -137,43 +131,29 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     );
   }
 
-  AudioProcessingState _mapProcessingState(ProcessingState processingState) {
-    switch (processingState) {
-      case ProcessingState.idle:
-        return AudioProcessingState.idle;
-      case ProcessingState.loading:
-        return AudioProcessingState.loading;
-      case ProcessingState.buffering:
-        return AudioProcessingState.buffering;
-      case ProcessingState.ready:
-        return AudioProcessingState.ready;
-      case ProcessingState.completed:
-        return AudioProcessingState.completed;
-    }
-  }
-
-  VoidCallback? onSkipToNext;
-  VoidCallback? onSkipToPrevious;
-  VoidCallback? onStopRequested;
+  AudioProcessingState _mapProcessingState(ProcessingState state) =>
+      switch (state) {
+        ProcessingState.idle => AudioProcessingState.idle,
+        ProcessingState.loading => AudioProcessingState.loading,
+        ProcessingState.buffering => AudioProcessingState.buffering,
+        ProcessingState.ready => AudioProcessingState.ready,
+        ProcessingState.completed => AudioProcessingState.completed,
+      };
 
   @override
   Future<void> play() async {
-    if (_player.processingState == ProcessingState.idle ||
-        _player.processingState == ProcessingState.completed) {
-      if (_mediaId != null && _mediaId!.isNotEmpty) {
-        final resumePos = _player.position;
-        final sourceUri =
-            _mediaId!.startsWith('http://') || _mediaId!.startsWith('https://')
-            ? Uri.parse(_mediaId!)
-            : Uri.file(_mediaId!);
-        try {
-          await _player.setAudioSource(
-            AudioSource.uri(sourceUri),
-            initialPosition: resumePos,
-          );
-        } catch (e) {
-          debugPrint('Error recovering in handler.play: $e');
-        }
+    final id = _mediaId ?? '';
+    final needsSource =
+        _player.processingState == ProcessingState.idle ||
+        _player.processingState == ProcessingState.completed;
+    if (needsSource && id.isNotEmpty) {
+      try {
+        await _player.setAudioSource(
+          AudioSource.uri(audioUri(id)),
+          initialPosition: _player.position,
+        );
+      } catch (e) {
+        debugPrint('Error recovering in handler.play: $e');
       }
     }
     return _player.play();
@@ -204,32 +184,22 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   @override
-  Future<void> skipToNext() async {
-    onSkipToNext?.call();
-  }
+  Future<void> skipToNext() async => onSkipToNext?.call();
 
   @override
-  Future<void> skipToPrevious() async {
-    onSkipToPrevious?.call();
-  }
+  Future<void> skipToPrevious() async => onSkipToPrevious?.call();
 
   @override
-  Future<void> fastForward() async {
-    final current = _player.position;
-    final target = current + const Duration(seconds: 5);
+  Future<void> fastForward() {
+    final target = _player.position + _skip;
     final duration = _player.duration ?? Duration.zero;
-    final newPos = target < duration ? target : duration;
-    await _player.seek(newPos);
-    playbackState.add(playbackState.value.copyWith(updatePosition: newPos));
+    return seek(target < duration ? target : duration);
   }
 
   @override
-  Future<void> rewind() async {
-    final current = _player.position;
-    final target = current - const Duration(seconds: 5);
-    final newPos = target > Duration.zero ? target : Duration.zero;
-    await _player.seek(newPos);
-    playbackState.add(playbackState.value.copyWith(updatePosition: newPos));
+  Future<void> rewind() {
+    final target = _player.position - _skip;
+    return seek(target > Duration.zero ? target : Duration.zero);
   }
 }
 
@@ -238,20 +208,13 @@ AudioPlayer? _appPlayer;
 AudioPlayer get appPlayer => _appPlayer ??= AudioPlayer();
 set appPlayer(AudioPlayer player) => _appPlayer = player;
 
-bool get useIosMediaControls => !kIsWeb && Platform.isIOS;
-bool get isAudioServiceSupported =>
-    !kIsWeb && (Platform.isAndroid || Platform.isIOS);
-
 Future<void> publishNowPlayingMetadata({
   required String id,
   required String title,
   String? artist,
   Duration? duration,
 }) async {
-  final handler = appAudioHandler;
-  if (handler == null) return;
-
-  await handler.publishNowPlaying(
+  await appAudioHandler?.publishNowPlaying(
     id: id,
     title: title,
     artist: artist,

@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,10 +7,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../services/download_service.dart';
 import '../../../../shared/widgets/custom_audio_notification_bar.dart';
-import '../../../downloads/presentation/widgets/download_queue_sheet.dart';
+import '../../../downloads/presentation/widgets/download_folder_dialog.dart';
+import '../recorded_suwar.dart';
+import '../widgets/quran_search_box.dart';
+import '../widgets/reciter_tile.dart';
+import '../widgets/riwaya_filter.dart';
 import 'surah_selection_screen.dart';
 
+/// The reciters of mp3quran.net. Closes with the audio that the user chooses.
 class QuranBrowserMode extends StatefulWidget {
+  /// The reciter and surah to open at once, if any.
   final String? initialReciterName;
   final String? initialSurahName;
   final String? initialSurahId;
@@ -26,19 +33,19 @@ class QuranBrowserMode extends StatefulWidget {
 }
 
 class _QuranBrowserModeState extends State<QuranBrowserMode> {
-  // English UI items, Arabic search capable endpoints
+  static const _allRiwayat = 'All';
+
   List<dynamic> _reciters = [];
   List<dynamic> _suwar = [];
+  bool _isLoading = true;
 
   // Riwaya filter (e.g., Hafs, Warsh, Qalun)
-  List<String> _riwayat = ['All'];
-  String _selectedRiwaya = 'All';
+  List<String> _riwayat = [_allRiwayat];
+  String _selectedRiwaya = _allRiwayat;
 
-  bool _isLoading = true;
-  String _searchQuery = "";
+  String _searchQuery = '';
   List<String> _favoriteReciterIds = [];
   bool _showFavoritesOnly = false;
-  bool _handledInitialJump = false;
 
   @override
   void initState() {
@@ -46,91 +53,68 @@ class _QuranBrowserModeState extends State<QuranBrowserMode> {
     _fetchData();
   }
 
-  String? _extractRiwaya(dynamic reciter) {
-    if (reciter == null) return null;
-    if (reciter['rewaya'] != null) return reciter['rewaya'].toString();
-    if (reciter['moshaf'] is List && reciter['moshaf'].isNotEmpty) {
-      final name = reciter['moshaf'][0]['name']?.toString() ?? '';
-      final parts = name.split(' - ');
-      if (parts.isNotEmpty) {
-        return parts[0].trim();
-      }
-    }
-    return null;
-  }
-
   Future<void> _fetchData() async {
     final prefs = await SharedPreferences.getInstance();
     _favoriteReciterIds = prefs.getStringList('favorite_reciters') ?? [];
 
-    setState(() => _isLoading = true);
-
     try {
-      // Endpoints configured with ar to allow Arabic search data returned,
-      final suwarResponse = await http.get(
-        Uri.parse('https://mp3quran.net/api/v3/suwar?language=ar'),
-      );
-      final recitersResponse = await http.get(
-        Uri.parse('https://mp3quran.net/api/v3/reciters?language=ar'),
-      );
-
-      if (suwarResponse.statusCode == 200 &&
-          recitersResponse.statusCode == 200) {
-        final reciters = jsonDecode(recitersResponse.body)['reciters'];
-        final riwayaSet = <String>{};
-        for (final r in reciters) {
-          final riwaya = _extractRiwaya(r);
-          if (riwaya != null && riwaya.trim().isNotEmpty) {
-            riwayaSet.add(riwaya);
-          }
-        }
-        setState(() {
-          _suwar = jsonDecode(suwarResponse.body)['suwar'];
-          _reciters = reciters;
-          _riwayat = ['All', ...riwayaSet.toList()..sort()];
-          _isLoading = false;
-        });
-
-        _openInitialSourceIfNeeded();
+      final suwarResponse = await _fetch('suwar');
+      final recitersResponse = await _fetch('reciters');
+      if (suwarResponse.statusCode != 200 ||
+          recitersResponse.statusCode != 200) {
+        return;
       }
+
+      final reciters = jsonDecode(recitersResponse.body)['reciters'] as List;
+      final riwayat = {
+        for (final reciter in reciters) _riwayaOf(reciter),
+      }.where((riwaya) => riwaya.trim().isNotEmpty).toList()..sort();
+      setState(() {
+        _suwar = jsonDecode(suwarResponse.body)['suwar'];
+        _reciters = reciters;
+        _riwayat = [_allRiwayat, ...riwayat];
+        _isLoading = false;
+      });
+      _openInitialReciter();
     } catch (e) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  void _openInitialSourceIfNeeded() {
-    if (_handledInitialJump) return;
-    _handledInitialJump = true;
+  /// In Arabic, so that the lists can be searched in Arabic.
+  Future<http.Response> _fetch(String list) =>
+      http.get(Uri.parse('https://mp3quran.net/api/v3/$list?language=ar'));
 
-    final initialReciter = widget.initialReciterName;
-    if (initialReciter == null || initialReciter.trim().isEmpty) return;
+  /// The way of reading of [reciter], or an empty text if it is not known.
+  String _riwayaOf(dynamic reciter) {
+    if (reciter['rewaya'] != null) return reciter['rewaya'].toString();
+    final moshaf = _firstMoshaf(reciter);
+    return (moshaf?['name'] ?? '').toString().split(' - ').first.trim();
+  }
 
-    final normalizedNeedle = initialReciter.toLowerCase().trim();
-    dynamic matched;
+  /// A reciter may have several recordings. The app uses the first one.
+  dynamic _firstMoshaf(dynamic reciter) {
+    final moshaf = reciter['moshaf'];
+    return moshaf is List ? moshaf.firstOrNull : null;
+  }
 
-    for (final reciter in _reciters) {
-      final name = (reciter['name'] ?? '').toString().toLowerCase().trim();
-      if (name == normalizedNeedle) {
-        matched = reciter;
-        break;
-      }
-    }
+  void _openInitialReciter() {
+    final name = widget.initialReciterName?.toLowerCase().trim() ?? '';
+    if (name.isEmpty) return;
 
-    matched ??= _reciters.cast<dynamic>().firstWhere(
-      (reciter) => (reciter?['name'] ?? '').toString().toLowerCase().contains(
-        normalizedNeedle,
-      ),
-      orElse: () => null,
-    );
-
-    if (matched == null || !mounted) return;
+    String nameOf(dynamic reciter) =>
+        (reciter['name'] ?? '').toString().toLowerCase().trim();
+    final reciter =
+        _reciters.where((r) => nameOf(r) == name).firstOrNull ??
+        _reciters.where((r) => nameOf(r).contains(name)).firstOrNull;
+    if (reciter == null) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _openReciter(
-        matched,
-        initialSurahName: widget.initialSurahName,
-        initialSurahId: widget.initialSurahId,
+        reciter,
+        surahName: widget.initialSurahName,
+        surahId: widget.initialSurahId,
       );
     });
   }
@@ -138,156 +122,81 @@ class _QuranBrowserModeState extends State<QuranBrowserMode> {
   Future<void> _toggleFavorite(String id) async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      if (_favoriteReciterIds.contains(id)) {
-        _favoriteReciterIds.remove(id);
-      } else {
-        _favoriteReciterIds.add(id);
-      }
+      if (!_favoriteReciterIds.remove(id)) _favoriteReciterIds.add(id);
     });
     await prefs.setStringList('favorite_reciters', _favoriteReciterIds);
   }
 
-  void _openReciter(
+  Future<void> _openReciter(
     dynamic reciter, {
-    String? initialSurahName,
-    String? initialSurahId,
+    String? surahName,
+    String? surahId,
   }) async {
-    if (reciter['moshaf'] == null || (reciter['moshaf'] as List).isEmpty) {
-      return;
-    }
+    final moshaf = _firstMoshaf(reciter);
+    if (moshaf == null) return;
 
-    // Automatically select the first moshaf
-    final moshaf = reciter['moshaf'][0];
-
-    final result = await Navigator.push(
+    final audio = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => SurahSelectionScreen(
+        builder: (_) => SurahSelectionScreen(
           reciterName: reciter['name'],
           moshaf: moshaf,
           suwarList: _suwar,
-          initialSurahName: initialSurahName,
-          initialSurahId: initialSurahId,
+          initialSurahName: surahName,
+          initialSurahId: surahId,
         ),
       ),
     );
-
-    if (result != null && mounted) {
-      Navigator.pop(context, result);
-    }
+    if (audio != null && mounted) Navigator.pop(context, audio);
   }
 
-  void _downloadFullReciterFolder(dynamic reciter) {
-    if (reciter['moshaf'] == null || (reciter['moshaf'] as List).isEmpty) {
-      return;
-    }
-    final moshaf = reciter['moshaf'][0];
-    final availableSurahs = moshaf['surah_list'].toString().split(',');
-    final allSuwar = _suwar
-        .where((s) => availableSurahs.contains(s['id'].toString()))
-        .toList();
+  void _downloadReciter(dynamic reciter) {
+    final moshaf = _firstMoshaf(reciter);
+    if (moshaf == null) return;
+
     final reciterName = reciter['name'].toString();
-    final folderController = TextEditingController(text: reciterName);
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF181818),
-        title: const Text(
-          'Download Full Folder of Suwar',
-          style: TextStyle(color: Colors.white),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Download all ${allSuwar.length} suwar by $reciterName into a dedicated folder in your library.',
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: folderController,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                labelText: 'Folder Name / Reciter',
-                labelStyle: TextStyle(color: Colors.grey),
-                enabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.grey),
-                ),
-                focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: AppColors.primary),
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            child: const Text('CANCEL', style: TextStyle(color: Colors.grey)),
-            onPressed: () => Navigator.pop(context),
+    final suwar = recordedSuwar(moshaf, _suwar);
+    downloadAsFolder(
+      context,
+      title: 'Download Full Folder of Suwar',
+      text:
+          'Download all ${suwar.length} suwar by $reciterName into a dedicated folder in your library.',
+      textColor: Colors.white70,
+      label: 'Folder Name / Reciter',
+      initialName: reciterName,
+      confirmButton: (onPressed) => TextButton(
+        onPressed: onPressed,
+        child: const Text(
+          'DOWNLOAD ALL',
+          style: TextStyle(
+            color: AppColors.primary,
+            fontWeight: FontWeight.bold,
           ),
-          TextButton(
-            child: const Text(
-              'DOWNLOAD ALL',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            onPressed: () async {
-              final folder = folderController.text.trim();
-              if (folder.isNotEmpty) {
-                final scaffoldMessenger = ScaffoldMessenger.of(context);
-                final parentContext = context;
-                Navigator.pop(context);
-                final result = await DownloadService.instance
-                    .enqueueQuranReciterDownload(
-                      reciterName: reciterName,
-                      serverUrl: moshaf['server'].toString(),
-                      suwarToDownload: allSuwar,
-                      customFolderName: folder,
-                    );
-                final skipped = result['skipped'] ?? 0;
-                final remaining = result['remaining'] ?? 0;
-                final msg = (skipped > 0)
-                    ? '$skipped already downloaded, $remaining remaining'
-                    : 'Queued $remaining suwar into folder "$folder"';
-
-                scaffoldMessenger.showSnackBar(
-                  SnackBar(
-                    content: Text(msg),
-                    backgroundColor: AppColors.primary,
-                    action: SnackBarAction(
-                      label: 'VIEW QUEUE',
-                      textColor: Colors.black,
-                      onPressed: () {
-                        showDownloadQueue(parentContext);
-                      },
-                    ),
-                  ),
-                );
-              }
-            },
-          ),
-        ],
+        ),
       ),
+      start: (folder) => DownloadService.instance.enqueueQuranReciterDownload(
+        reciterName: reciterName,
+        serverUrl: moshaf['server'].toString(),
+        suwarToDownload: suwar,
+        customFolderName: folder,
+      ),
+      message: (count, folder) => 'Queued $count suwar into folder "$folder"',
     );
+  }
+
+  bool _isShown(dynamic reciter) {
+    final name = reciter['name'].toString().toLowerCase();
+    if (!name.contains(_searchQuery.toLowerCase())) return false;
+    if (_showFavoritesOnly &&
+        !_favoriteReciterIds.contains(reciter['id'].toString())) {
+      return false;
+    }
+    return _selectedRiwaya == _allRiwayat ||
+        _riwayaOf(reciter).toLowerCase() == _selectedRiwaya.toLowerCase();
   }
 
   @override
   Widget build(BuildContext context) {
-    List<dynamic> filtered = _reciters.where((r) {
-      final name = r['name'].toString().toLowerCase();
-      final id = r['id'].toString();
-      final riwaya = _extractRiwaya(r)?.toLowerCase() ?? '';
-      bool matchesSearch = name.contains(_searchQuery.toLowerCase());
-      bool matchesFav = !_showFavoritesOnly || _favoriteReciterIds.contains(id);
-      bool matchesRiwaya =
-          _selectedRiwaya == 'All' || riwaya == _selectedRiwaya.toLowerCase();
-      return matchesSearch && matchesFav && matchesRiwaya;
-    }).toList();
-
     return Scaffold(
       backgroundColor: AppColors.background,
       bottomNavigationBar: const CustomAudioNotificationBar(),
@@ -295,7 +204,7 @@ class _QuranBrowserModeState extends State<QuranBrowserMode> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: const Text(
-          "Audio Library",
+          'Audio Library',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 22,
@@ -311,181 +220,73 @@ class _QuranBrowserModeState extends State<QuranBrowserMode> {
               )
             : Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 12.0,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: TextField(
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 14,
-                              ),
-                              decoration: const InputDecoration(
-                                prefixIcon: Icon(
-                                  Icons.search,
-                                  color: Colors.black54,
-                                ),
-                                hintText: 'Search reciters...',
-                                hintStyle: TextStyle(color: Colors.black54),
-                                border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
-                              ),
-                              onChanged: (val) {
-                                setState(() {
-                                  _searchQuery = val;
-                                });
-                              },
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: _showFavoritesOnly
-                                ? AppColors.primary
-                                : Colors.transparent,
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            icon: Icon(
-                              _showFavoritesOnly
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              color: _showFavoritesOnly
-                                  ? Colors.white
-                                  : Colors.white70,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _showFavoritesOnly = !_showFavoritesOnly;
-                              });
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Riwaya filter dropdown
+                  _buildSearch(),
                   if (_riwayat.length > 1)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1E1E1E),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.white10),
-                          ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              dropdownColor: const Color(0xFF1E1E1E),
-                              value: _selectedRiwaya,
-                              iconEnabledColor: Colors.white70,
-                              style: const TextStyle(color: Colors.white),
-                              items: _riwayat
-                                  .map(
-                                    (r) => DropdownMenuItem<String>(
-                                      value: r,
-                                      child: Text(r),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (val) {
-                                if (val == null) return;
-                                setState(() {
-                                  _selectedRiwaya = val;
-                                });
-                              },
-                            ),
-                          ),
-                        ),
+                      child: RiwayaFilter(
+                        riwayat: _riwayat,
+                        selected: _selectedRiwaya,
+                        onChanged: (riwaya) =>
+                            setState(() => _selectedRiwaya = riwaya),
                       ),
                     ),
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: filtered.length,
-                      padding: const EdgeInsets.only(bottom: 20),
-                      itemBuilder: (context, index) {
-                        final r = filtered[index];
-                        final id = r['id'].toString();
-                        final isFav = _favoriteReciterIds.contains(id);
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 4,
-                          ),
-                          leading: const CircleAvatar(
-                            backgroundColor: AppColors.surfaceElevated,
-                            radius: 25,
-                            child: Icon(
-                              Icons.person_outline,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          title: Text(
-                            r['name'],
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: const Text(
-                            "Reciter",
-                            style: TextStyle(
-                              color: Colors.white54,
-                              fontSize: 12,
-                            ),
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.download_for_offline_outlined,
-                                  color: AppColors.primary,
-                                  size: 22,
-                                ),
-                                tooltip: "Download All Suwar",
-                                onPressed: () => _downloadFullReciterFolder(r),
-                              ),
-                              IconButton(
-                                icon: Icon(
-                                  isFav
-                                      ? Icons.favorite
-                                      : Icons.favorite_border,
-                                  color: isFav
-                                      ? AppColors.primary
-                                      : Colors.white54,
-                                ),
-                                onPressed: () => _toggleFavorite(id),
-                              ),
-                            ],
-                          ),
-                          onTap: () => _openReciter(r),
-                        );
-                      },
-                    ),
-                  ),
+                  Expanded(child: _buildReciters()),
                 ],
               ),
       ),
+    );
+  }
+
+  Widget _buildSearch() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: QuranSearchBox(
+              hint: 'Search reciters...',
+              onChanged: (value) => setState(() => _searchQuery = value),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            decoration: BoxDecoration(
+              color: _showFavoritesOnly
+                  ? AppColors.primary
+                  : Colors.transparent,
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: Icon(
+                _showFavoritesOnly ? Icons.favorite : Icons.favorite_border,
+                color: _showFavoritesOnly ? Colors.white : Colors.white70,
+              ),
+              onPressed: () =>
+                  setState(() => _showFavoritesOnly = !_showFavoritesOnly),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReciters() {
+    final reciters = _reciters.where(_isShown).toList();
+    return ListView.builder(
+      itemCount: reciters.length,
+      padding: const EdgeInsets.only(bottom: 20),
+      itemBuilder: (context, index) {
+        final reciter = reciters[index];
+        final id = reciter['id'].toString();
+        return ReciterTile(
+          name: reciter['name'],
+          isFavorite: _favoriteReciterIds.contains(id),
+          onOpen: () => _openReciter(reciter),
+          onDownload: () => _downloadReciter(reciter),
+          onToggleFavorite: () => _toggleFavorite(id),
+        );
+      },
     );
   }
 }

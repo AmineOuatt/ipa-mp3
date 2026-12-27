@@ -23,18 +23,9 @@ class WidgetService {
     }
   }
 
-  static Future<void> clearWidget() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
-    try {
-      await HomeWidget.saveWidgetData<String>('title', 'MP360');
-      await HomeWidget.saveWidgetData<String>('artist', 'No Audio Playing');
-      await HomeWidget.saveWidgetData<bool>('isPlaying', false);
-      await HomeWidget.updateWidget(
-        name: _widgetProviderName,
-        androidName: _widgetProviderName,
-      );
-    } catch (e) {
-      debugPrint('Failed to clear home screen widget: $e');
-    }
-  }
+  static Future<void> clearWidget() => updateWidget(
+    title: 'MP360',
+    artist: 'No Audio Playing',
+    isPlaying: false,
+  );
 }

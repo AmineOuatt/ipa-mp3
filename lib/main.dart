@@ -1,29 +1,24 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/l10n/generated/app_localizations.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/platform.dart';
 import 'features/player/presentation/screens/audio_looper_screen.dart';
 import 'services/audio_handler.dart';
 import 'services/download_service.dart';
 import 'services/notification_service.dart';
 
-export 'services/audio_handler.dart' show appPlayer, appAudioHandler;
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final player = AudioPlayer();
-  if (!kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS)) {
+  appPlayer = AudioPlayer();
+  if (isPhone) {
     try {
       appAudioHandler = await AudioService.init(
-        builder: () => AppAudioHandler(player),
+        builder: () => AppAudioHandler(appPlayer),
         config: const AudioServiceConfig(
           androidNotificationChannelId: 'com.example.mp3.channel.audio',
           androidNotificationChannelName: 'MP360 Playback',
@@ -37,25 +32,15 @@ void main() async {
           androidResumeOnClick: true,
         ),
       );
-      appPlayer = appAudioHandler!.player;
     } catch (e) {
       debugPrint('AudioService init failed: $e');
-      appAudioHandler = null;
-      appPlayer = player;
     }
-  } else {
-    appAudioHandler = null;
-    appPlayer = player;
-  }
 
-  try {
-    if (!kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS)) {
+    try {
       await NotificationService().init();
+    } catch (e) {
+      debugPrint('Notification init skipped: $e');
     }
-  } catch (e) {
-    debugPrint('Notification init skipped: $e');
   }
 
   try {
@@ -108,12 +93,7 @@ class _AudioRepeaterAppState extends State<AudioRepeaterApp> {
       theme: AppTheme.darkTheme,
       locale: _locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: const AudioLooperScreen(),
     );
   }

@@ -67,6 +67,3 @@ class WaveformPainter extends CustomPainter {
         oldDelegate.samples != samples;
   }
 }
-
-// Alias for backwards compatibility with any private naming
-typedef WaveformPainterAlias = WaveformPainter;

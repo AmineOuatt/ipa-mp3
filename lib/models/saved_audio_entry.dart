@@ -1,3 +1,5 @@
+import '../core/utils/audio_path.dart';
+import '../core/utils/file_names.dart';
 import 'loop_bookmark.dart';
 
 class SavedAudioEntry {
@@ -21,14 +23,27 @@ class SavedAudioEntry {
     this.playlistIndex,
   }) : segments = segments ?? [];
 
+  bool get isOnline => isOnlinePath(path);
+
+  /// The place in a playlist: the one it was saved with, or the number that
+  /// the file name begins with. Audios without any come last.
   int get sortIndex {
     if (playlistIndex != null) return playlistIndex!;
-    final base = path.split(RegExp(r'[\\/]')).last;
-    final match = RegExp(r'^(\d+)').firstMatch(base);
-    if (match != null) {
-      return int.tryParse(match.group(1)!) ?? 999999;
+    final number = RegExp(r'^\d+').stringMatch(filenameOf(path));
+    return int.tryParse(number ?? '') ?? 999999;
+  }
+
+  /// Copies the reciter and surah of [other], except those it does not have.
+  void updateSource(SavedAudioEntry other) {
+    if (other.sourceReciterName?.isNotEmpty == true) {
+      sourceReciterName = other.sourceReciterName;
     }
-    return 999999;
+    if (other.sourceSurahName?.isNotEmpty == true) {
+      sourceSurahName = other.sourceSurahName;
+    }
+    if (other.sourceSurahId?.isNotEmpty == true) {
+      sourceSurahId = other.sourceSurahId;
+    }
   }
 
   Map<String, dynamic> toJson() => {
