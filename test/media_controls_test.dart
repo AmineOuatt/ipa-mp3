@@ -55,6 +55,29 @@ void main() {
     expect(app.player.log, ['load', 'play']);
   });
 
+  testApp('the audio goes on in the background, until the app is removed', (
+    app,
+  ) async {
+    await app.import('/a.mp3');
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      app.tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await app.settle();
+    expect(appPlayer.playing, isTrue);
+
+    await app.tester.runAsync(appAudioHandler!.onTaskRemoved);
+    expect(appPlayer.playing, isFalse);
+    expect(
+      appAudioHandler!.playbackState.value.processingState,
+      AudioProcessingState.idle,
+    );
+    app.tester.binding.resetInternalState();
+  });
+
   testApp('the battery button of the settings asks Android', (app) async {
     final calls = <String>[];
     app.tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(

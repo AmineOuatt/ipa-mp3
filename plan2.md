@@ -5,7 +5,7 @@ Branch: `cleanup-from-v4.5`. One commit for each fix.
 - [x] **1. The green download message stays on the screen**
 - [x] **2. Android: no player in the notifications**
 - [x] **3. Android: the app closes itself after 10 to 15 minutes**
-- [ ] **4. Android: the audio goes on when the app is removed**
+- [x] **4. Android: the audio goes on when the app is removed**
 
 ## 1. The green download message stays on the screen
 

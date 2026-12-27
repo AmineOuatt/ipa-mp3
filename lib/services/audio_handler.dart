@@ -188,6 +188,10 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     return super.stop();
   }
 
+  /// The app was removed from the recent apps of Android.
+  @override
+  Future<void> onTaskRemoved() => stop();
+
   @override
   Future<void> seek(Duration position) async {
     await _player.seek(position);
