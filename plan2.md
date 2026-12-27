@@ -4,7 +4,7 @@ Branch: `cleanup-from-v4.5`. One commit for each fix.
 
 - [x] **1. The green download message stays on the screen**
 - [x] **2. Android: no player in the notifications**
-- [ ] **3. Android: the app closes itself after 10 to 15 minutes**
+- [x] **3. Android: the app closes itself after 10 to 15 minutes**
 - [ ] **4. Android: the audio goes on when the app is removed**
 
 ## 1. The green download message stays on the screen
@@ -38,9 +38,21 @@ published v4.5 APK on an emulator with Android 17.
 
 **Cause.** The same missing icons. The background service of the player starts
 together with its notification, so it never started. Android took the app for
-an unused one, which it may mute, freeze or close at any time.
+an unused one, which it may mute, freeze or close at any time. On the emulator
+it was frozen about a minute after the screen was turned off.
 
-**Fix.** Fix 2 makes the service start.
+Two more things could close the app:
+
+- Stop, in the notification or by swiping it away, made the player and the
+  screen stop each other without end, and the app froze.
+- Some phones (Samsung, Xiaomi) close apps in the background to save battery.
+  The button "Open Battery Settings" only showed a message.
+
+**Fix.**
+
+- Fix 2 makes the service start.
+- Stop only stops once.
+- The button in the settings asks Android to leave the app running.
 
 ## 4. Android: the audio goes on when the app is removed
 

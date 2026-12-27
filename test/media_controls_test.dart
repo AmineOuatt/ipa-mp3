@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mp3/services/audio_handler.dart';
@@ -35,6 +37,37 @@ void main() {
       'seek',
       'seek',
     ]);
+  });
+
+  testApp('Stop goes back to the beginning, and play starts again', (
+    app,
+  ) async {
+    await app.import('/a.mp3');
+    await app.playTo(second * 20);
+    await app.tester.runAsync(
+      () => appAudioHandler!.stop().timeout(const Duration(seconds: 2)),
+    );
+    await app.settle();
+    expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+    expect(find.text('00:00.0'), findsWidgets);
+
+    await app.tap(find.byIcon(Icons.play_arrow));
+    expect(app.player.log, ['load', 'play']);
+  });
+
+  testApp('the battery button of the settings asks Android', (app) async {
+    final calls = <String>[];
+    app.tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('mp360/battery'),
+      (call) async {
+        calls.add(call.method);
+        return null;
+      },
+    );
+    await app.tap(find.byTooltip('Settings'));
+    await app.tap(find.text('Open Battery Settings'));
+    expect(calls, ['askToKeepRunning']);
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   // The release build removes icons that it does not find in the native code,

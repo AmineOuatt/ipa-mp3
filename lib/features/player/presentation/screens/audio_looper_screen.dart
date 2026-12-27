@@ -121,7 +121,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
 
       appAudioHandler?.onSkipToNext = _skipToNextAudio;
       appAudioHandler?.onSkipToPrevious = _skipToPreviousAudio;
-      appAudioHandler?.onStopRequested = _stopPlayback;
+      appAudioHandler?.onStopRequested = _showStopped;
     } catch (e) {
       debugPrint('Audio session init skipped: $e');
     }
@@ -241,15 +241,13 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
     await _player.play();
   }
 
-  void _stopPlayback() {
-    HapticFeedback.mediumImpact();
-    _player.stop();
-    _player.seek(Duration.zero);
+  /// The handler is stopping the player, for example from the notification.
+  void _showStopped() {
+    if (!mounted) return;
     setState(() {
       _isPlaying = false;
       _position = Duration.zero;
     });
-    appAudioHandler?.stop();
   }
 
   void _skipToNextAudio() => _skipAudio((index, count) => (index + 1) % count);

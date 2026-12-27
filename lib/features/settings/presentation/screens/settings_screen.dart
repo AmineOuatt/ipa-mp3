@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../main.dart';
+import '../../../../services/battery_service.dart';
 import '../../../../shared/widgets/custom_audio_notification_bar.dart';
 import '../../../about/presentation/screens/about_screen.dart';
 import '../../../downloads/presentation/screens/youtube_download_screen.dart';
@@ -39,6 +40,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) {
       AudioRepeaterApp.setLocale(context, Locale(langCode));
     }
+  }
+
+  Future<void> _openBatterySettings() async {
+    if (await BatteryService.askToKeepRunning() || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).batteryOptimizationDesc),
+        backgroundColor: AppColors.surfaceElevated,
+      ),
+    );
   }
 
   void _open(Widget screen) {
@@ -161,14 +172,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(l10n.batteryOptimizationDesc),
-                backgroundColor: AppColors.surfaceElevated,
-              ),
-            );
-          },
+          onPressed: _openBatterySettings,
           icon: const Icon(Icons.battery_charging_full, size: 18),
           label: Text(l10n.openBatterySettings),
         ),
