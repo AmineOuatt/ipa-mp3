@@ -571,8 +571,6 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
   void _saveCurrentEntry() {
     final entry = _currentEntry;
     if (entry == null || !_library.audios.contains(entry)) return;
-    // A download may have put another entry in its place.
-    _library.replace(entry, entry);
     _library.save();
   }
 

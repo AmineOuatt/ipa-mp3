@@ -259,31 +259,35 @@ class DownloadService {
         ? customFolderName ?? reciterName
         : filenameOf(existingFolder.path);
 
-    final groupId = DateTime.now().millisecondsSinceEpoch.toString();
-    onGroupCreated?.call(AudioGroup(id: groupId, name: folderName));
+    onGroupCreated?.call(AudioGroup(id: playlistId, name: folderName));
 
-    final folder = existingFolder ?? await _folder(folderName);
+    final folder = await _folder(folderName);
     final tracks = <_FolderTrack>[];
     for (final (i, surah) in suwarToDownload.indexed) {
       final id = surah['id'].toString();
       final index = int.tryParse(id) ?? (i + 1);
       final number = index.toString().padLeft(3, '0');
       final filename = '$number - ${sanitizeFilename(surah['name'])}';
-      final file = File('${folder.path}/$filename.mp3');
+      final title = '$reciterName - ${surah['name']}';
+      // A surah that was downloaded alone has its title as its name.
+      final finished = await _findFinishedSurah(folder, [
+        '$filename.mp3',
+        '${sanitizeFilename(title)}.mp3',
+      ]);
 
       tracks.add((
         task: DownloadTask(
           id: surahTaskId(reciterName, id),
           url: '$serverUrl${id.padLeft(3, '0')}.mp3',
-          title: '$reciterName - ${surah['name']}',
+          title: title,
           author: reciterName,
-          targetGroupId: groupId,
+          targetGroupId: playlistId,
           groupName: folderName,
           playlistIndex: index,
           customFilename: filename,
         ),
-        filename: '$filename.mp3',
-        isDone: await file.exists() && await file.length() > _minSurahBytes,
+        filename: finished ?? '$filename.mp3',
+        isDone: finished != null,
       ));
     }
 
@@ -293,6 +297,20 @@ class DownloadService {
       playlistTitle: reciterName,
       tracks: tracks,
     );
+  }
+
+  /// The first of [filenames] that is a finished file in [folder], if any.
+  Future<String?> _findFinishedSurah(
+    Directory folder,
+    List<String> filenames,
+  ) async {
+    for (final filename in filenames) {
+      final file = File('${folder.path}/$filename');
+      if (await file.exists() && await file.length() > _minSurahBytes) {
+        return filename;
+      }
+    }
+    return null;
   }
 
   /// Adds the tracks that are not done, and notes them all in the folder.
@@ -308,11 +326,12 @@ class DownloadService {
         _createAudioEntry(task, '${folder.path}/$filename');
         continue;
       }
-      final existing = findTask(task.id);
-      if (existing == null) {
+      final index = _tasks.indexWhere((other) => other.id == task.id);
+      if (index == -1) {
         newTasks.add(task);
-      } else if (!existing.isActive && !existing.isCompleted) {
-        _restart(existing);
+      } else if (!_tasks[index].isActive) {
+        // The old one may belong to another folder.
+        _tasks[index] = task;
       }
     }
     _tasks.addAll(newTasks);

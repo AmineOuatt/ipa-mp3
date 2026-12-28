@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/utils/file_names.dart';
 import '../models/models.dart';
 
 /// The saved audios and their groups. They are kept in the phone's storage.
@@ -101,19 +102,40 @@ class AudioLibrary {
     audios[audios.indexOf(old)] = updated;
   }
 
-  /// Adds [audio], or puts it in the place of the one with the same path.
+  /// Adds an audio that was downloaded. If it is already in the library, it
+  /// keeps its name, its segments and its group.
   void addDownloaded(SavedAudioEntry audio) {
-    final index = audios.indexOf(audio);
-    if (index == -1) {
+    final saved = find(audio.path);
+    if (saved == null) {
       audios.add(audio);
     } else {
-      audios[index] = audio;
+      saved
+        ..updateSource(audio)
+        ..groupId ??= audio.groupId
+        ..playlistIndex ??= audio.playlistIndex;
     }
     _sort();
   }
 
+  /// Adds the group of a download, if it is not there. It takes the place of
+  /// all the groups with its name: older versions made one at every download.
   void addGroup(AudioGroup group) {
-    if (!groups.any((g) => g.id == group.id)) groups.add(group);
+    if (groups.any((g) => g.id == group.id)) return;
+
+    final name = sanitizeFilename(group.name);
+    final old = groups.where((g) => sanitizeFilename(g.name) == name).toList();
+    if (old.isEmpty) {
+      groups.add(group);
+      return;
+    }
+
+    group.isExpanded = old.first.isExpanded;
+    groups[groups.indexOf(old.first)] = group;
+    groups.removeWhere(old.contains);
+    for (final audio in audios) {
+      if (old.any((g) => g.id == audio.groupId)) audio.groupId = group.id;
+    }
+    _sort();
   }
 
   /// Deletes [group], but keeps its audios.
