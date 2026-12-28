@@ -56,7 +56,7 @@ flowchart LR
 | 2. Add the Quran data | `assets/quran/` | Done. The owner still has to compare with a printed mushaf |
 | 3. Run the model in the app | `assets/models/`, `lib/services/` | Done. Still to test on a real phone |
 | **Owner approves the speed on a phone** | | The owner asked to go on. Still to test on a phone |
-| 4. Find the ayahs | `lib/services/`, `test/` | To do |
+| 4. Find the ayahs | `lib/services/`, `test/` | Done |
 | 5. Analyse a whole audio | `lib/services/`, `test/` | To do |
 | 6. Make the segments | `lib/services/`, `test/` | To do |
 | 7. Button, sheets and filters | `lib/features/`, `lib/core/l10n/` | To do |

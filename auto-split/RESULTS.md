@@ -73,3 +73,32 @@ tested with the real model on this PC.
 - A temporary button, "Test the model", shows the words and the time taken. Phase 7 removes it.
 
 The size of the app, and the tests on a phone, are in phase 8.
+
+## Phase 4. Finding the ayahs
+
+All 63 tests pass (`test/ayah_matcher_test.dart`), in Hafs and in Warsh, with 0%, 6% and 15% of
+the words damaged: **no wrong ayah, and never more than 15% missing.**
+
+The code of the app was also run on the words that the model really heard in phase 1:
+
+| Recording | Ayahs found | Wrong ayahs | Marked "hard to hear" | Starts within 0.5 s |
+|---|---|---|---|---|
+| Raad Al Kurdi, Hizb 57 | **206 of 206** | 0 | 26 | 83% |
+| Omar Al-Qazabri, Hizb 57 (Warsh) | **209 of 209** | 0 | 2 | 95% |
+| Islam Sobhi, 112 to 114 | 15 of 15 | 0 | 1 | 60% (1) |
+| Laayoun El Kouchi, 112 to 114 (Warsh) | 15 of 15 | 0 | 2 | 93% |
+| Bandar Balilah, 87 | 19 of 19 | 0 | 2 | 95% |
+| Idrees Abkr, 55 | 78 of 78 | 0 | 7 | 88% |
+| Mohammad Rifat, 81 (very old) | "Not recognised" | 0 | - | - |
+| Rachid Belalia, 55 (Warsh) | 77 of 77 | 0 | 8 | 86% |
+| Benkirane, 108 (Warsh) | 3 of 3 | 0 | 0 | 100% |
+| Mustapha Gharbi, 87 (Warsh) | 19 of 19 | 0 | 1 | 100% |
+| Like a phone recording, 87 | 19 of 19 | 0 | 6 | 89% |
+| Like a phone recording, 87 (Warsh) | 17 of 19 | 0 | 6 | 71% |
+
+1. He recites a part of 112 twice, and the published times count only one of them.
+
+- The very old recording is now refused, and gives no wrong ayah.
+- More ayahs are found than in phase 1. The code of the plan was extended: it also finds the first
+  and the last ayah when they are badly heard, and ayahs that the model writes as one word.
+- **Weak:** an ayah "hard to hear" has only an estimated time. It can be 1 to 5 seconds wrong.
