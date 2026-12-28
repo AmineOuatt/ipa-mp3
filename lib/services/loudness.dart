@@ -66,6 +66,9 @@ class Loudness {
     }
   }
 
+  /// How long the recording is.
+  Duration get length => frame * _energies.length;
+
   /// The volume of each frame, averaged with those around it.
   Float64List _decibels(int width) {
     final result = Float64List(_energies.length);

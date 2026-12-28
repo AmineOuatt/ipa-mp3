@@ -11,7 +11,8 @@ This is a Flutter-based mobile application designed to help users (such as music
    - Auto-looping functionality built on top of `just_audio` by listening to position streams and seeking back to the start when the end margin is reached.
 4. **Segment Bookmarking**: Users can name and save their currently selected loop range as a segment. 
 5. **Audio Library Manager**: Saves metadata (file paths, names, and associated segments) into local storage device data using JSON within `shared_preferences`.
-6. **Dedicated Segment Player**: Tapping on a saved segment opens a modern, "Spotify-style" player screen (`SegmentPlayerScreen`) focused solely on playing that specific loop, featuring play/pause, skip controls, and loop toggles.
+6. **Auto Split**: The Split button listens to a recitation and finds its ayahs, on the phone and without internet. It then makes a segment for each page, rub', nisf, hizb or juz, in Hafs or in Warsh.
+7. **Dedicated Segment Player**: Tapping on a saved segment opens a modern, "Spotify-style" player screen (`SegmentPlayerScreen`) focused solely on playing that specific loop, featuring play/pause, skip controls, and loop toggles.
 
 ## Tech Stack & Dependencies
 * **Framework**: Flutter / Dart
@@ -20,6 +21,8 @@ This is a Flutter-based mobile application designed to help users (such as music
 * **Persistence**: `shared_preferences` (for saving the library list, segments, and last-opened file)
 * **Background Playback**: `audio_service` and `audio_session` (media notification, lock screen and headset controls), `home_widget` (Android home screen widget)
 * **Online Audio**: `http` (the mp3quran.net API and direct downloads), `youtube_explode_dart` (YouTube videos and playlists)
+* **Speech Recognition**: `sherpa_onnx` with the model `Abdou/quran-asr-tiny` (MIT, trained on Hafs and Warsh)
+* **Audio Conversion**: `ffmpeg_kit_flutter_new_min` (LGPL 3.0)
 * **Theming**: `google_fonts` (the Plus Jakarta Sans font)
 
 ## Architecture & Core Models
@@ -32,12 +35,16 @@ lib/
   models/       SavedAudioEntry, LoopBookmark, AudioGroup, DownloadTask
   services/     Audio handler, library, downloads, YouTube, notifications, home widget
   shared/       Widgets used by several features
-  features/     player, library, quran, downloads, settings, about
+  features/     player, library, quran, downloads, auto_split, settings, about
+assets/
+  models/       The speech model
+  quran/        The text of the Quran, with pages and rub', in Hafs and Warsh
 ```
 
 ### Data Models
-* **`LoopBookmark`**: Represents a single saved loop. Stores a unique string `id`, `name`, `start` (Duration), and `end` (Duration).
+* **`LoopBookmark`**: Represents a single saved loop. Stores a unique string `id`, `name`, `start` (Duration), and `end` (Duration). The `id` of an automatic segment holds its kind: `auto-page-<time>-<number>`.
 * **`SavedAudioEntry`**: Represents an imported track. Stores the absolute `path`, a display `name`, and a list of `segments` (`LoopBookmark`s).
+* **`AudioAyahs`**: The ayahs of an audio with their times, saved when it is split.
 * **`AudioGroup`**: A folder of the library.
 * **`DownloadTask`**: One download of the queue, with its status and progress.
 
@@ -46,6 +53,7 @@ lib/
 * **`AudioLibrary`**: Loads, saves and changes the audios and their groups.
 * **`DownloadService`**: Runs the download queue, two at a time, and notes the state of each folder in its `.playlist.json`.
 * **`YoutubeService`**: Finds videos, playlists and the streams that can be downloaded.
+* **`RecitationAnalyser`**: Finds the ayahs of an audio. It converts it (`AudioConverter`), cuts it at the pauses (`Loudness`), writes what is said (`RecitationModel`) and looks for it in the Quran (`AyahMatcher`). `auto_segments.dart` then makes the segments. The tests and their results are in `auto-split/RESULTS.md`.
 
 ### Main UI Components
 1. **`AudioLooperScreen` (Main Entry)**:

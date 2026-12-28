@@ -16,3 +16,11 @@ class HeardWord {
   @override
   String toString() => '$text ($start)';
 }
+
+/// Everything that was heard in an audio, and how long the audio is.
+class HeardAudio {
+  const HeardAudio(this.words, this.length);
+
+  final List<HeardWord> words;
+  final Duration length;
+}

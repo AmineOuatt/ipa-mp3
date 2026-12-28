@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../models/reading.dart';
 import '../../../../services/download_service.dart';
 import '../../../../shared/widgets/custom_audio_notification_bar.dart';
 import '../../../downloads/presentation/widgets/download_folder_dialog.dart';
@@ -179,6 +180,7 @@ class _QuranBrowserModeState extends State<QuranBrowserMode> {
         serverUrl: moshaf['server'].toString(),
         suwarToDownload: suwar,
         customFolderName: folder,
+        reading: Reading.fromRiwaya('${moshaf['name']}'),
       ),
       message: (count, folder) => 'Queued $count suwar into folder "$folder"',
     );

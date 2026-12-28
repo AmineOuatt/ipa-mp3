@@ -1,3 +1,5 @@
+import 'reading.dart';
+
 enum DownloadStatus { pending, downloading, completed, failed, stopped }
 
 class DownloadTask {
@@ -9,6 +11,9 @@ class DownloadTask {
   final String? groupName;
   final int? playlistIndex;
   final String? customFilename;
+
+  /// The reading of the reciter, for a surah.
+  final Reading? reading;
 
   DownloadStatus status;
   double progress; // 0.0 to 1.0
@@ -26,6 +31,7 @@ class DownloadTask {
     this.groupName,
     this.playlistIndex,
     this.customFilename,
+    this.reading,
     this.status = DownloadStatus.pending,
     this.progress = 0.0,
     this.downloadedBytes = 0,

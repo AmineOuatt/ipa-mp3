@@ -95,7 +95,9 @@ void main() {
     final analyser = fakeAnalyser(converter, model, folder);
     final progress = <double>[];
 
-    final words = await analyser.listen(audio, onProgress: progress.add);
+    final heard = await analyser.listen(audio, onProgress: progress.add);
+    final words = heard.words;
+    expect(heard.length, Duration(seconds: words.length));
     expect(words.map((w) => w.text), recitation.heard.map((w) => w.text));
     expect(words.map((w) => w.start), recitation.heard.map((w) => w.start));
     expect(model.asked.length, greaterThan(3));
@@ -127,7 +129,7 @@ void main() {
       model,
       folder,
     );
-    final words = await analyser.listen(audio);
+    final words = (await analyser.listen(audio)).words;
     final asked = model.asked.length;
     final warsh = await analyser.findIn(words, Reading.warsh);
     final hafs = await analyser.findIn(words, Reading.hafs);
@@ -154,7 +156,7 @@ void main() {
 
     // The next analysis works again.
     model.onListen = null;
-    expect(await analyser.listen(audio), isEmpty);
+    expect((await analyser.listen(audio)).words, isEmpty);
   });
 
   test('cancel also works while the audio is converted', () async {
@@ -197,7 +199,7 @@ void main() {
       soundWith(length: Duration.zero),
     ]) {
       converter.sound = sound;
-      final words = await analyser.listen(audio);
+      final words = (await analyser.listen(audio)).words;
       expect(words, isEmpty);
       await expectLater(
         analyser.findIn(words, Reading.hafs),

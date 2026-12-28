@@ -2,6 +2,7 @@ import '../core/utils/audio_path.dart';
 import '../core/utils/file_names.dart';
 import 'audio_ayahs.dart';
 import 'loop_bookmark.dart';
+import 'reading.dart';
 
 class SavedAudioEntry {
   final String path;
@@ -12,6 +13,9 @@ class SavedAudioEntry {
   String? sourceSurahName;
   String? sourceSurahId;
   int? playlistIndex;
+
+  /// The reading of the reciter, if the audio is from the Quran browser.
+  Reading? sourceReading;
 
   /// The ayahs of this audio, if it was split.
   AudioAyahs? ayahs;
@@ -25,6 +29,7 @@ class SavedAudioEntry {
     this.sourceSurahName,
     this.sourceSurahId,
     this.playlistIndex,
+    this.sourceReading,
     this.ayahs,
   }) : segments = segments ?? [];
 
@@ -49,6 +54,7 @@ class SavedAudioEntry {
     if (other.sourceSurahId?.isNotEmpty == true) {
       sourceSurahId = other.sourceSurahId;
     }
+    sourceReading = other.sourceReading ?? sourceReading;
   }
 
   Map<String, dynamic> toJson() => {
@@ -60,6 +66,7 @@ class SavedAudioEntry {
     'sourceSurahName': sourceSurahName,
     'sourceSurahId': sourceSurahId,
     'playlistIndex': playlistIndex,
+    if (sourceReading != null) 'sourceReading': sourceReading!.name,
     if (ayahs != null) 'ayahs': ayahs!.toJson(),
   };
 
@@ -77,6 +84,7 @@ class SavedAudioEntry {
         playlistIndex: json['playlistIndex'] is int
             ? json['playlistIndex']
             : null,
+        sourceReading: Reading.fromName(json['sourceReading']),
         ayahs: AudioAyahs.fromJson(json['ayahs']),
       );
 

@@ -18,8 +18,12 @@ import '../../../../services/audio_handler.dart';
 import '../../../../services/audio_library.dart';
 import '../../../../services/download_service.dart';
 import '../../../../services/notification_service.dart';
+import '../../../../services/recitation_analyser.dart';
 import '../../../../shared/widgets/name_dialog.dart';
-import '../../../auto_split/presentation/widgets/model_test_button.dart';
+import '../../../auto_split/auto_split_controller.dart';
+import '../../../auto_split/presentation/split_audio.dart';
+import '../../../auto_split/presentation/widgets/analysis_card.dart';
+import '../../../auto_split/presentation/widgets/split_button.dart';
 import '../../../downloads/presentation/screens/youtube_download_screen.dart';
 import '../../../library/presentation/widgets/group_dialogs.dart';
 import '../../../library/presentation/widgets/library_panel.dart';
@@ -28,6 +32,7 @@ import '../../../settings/presentation/screens/settings_screen.dart';
 import '../widgets/loop_editor.dart';
 import '../widgets/main_app_bar.dart';
 import '../widgets/playback_controls.dart';
+import '../widgets/segment_filter.dart';
 import '../widgets/segment_list.dart';
 import 'segment_player_screen.dart';
 
@@ -44,6 +49,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
 
   final AudioPlayer _player = appPlayer;
   final AudioLibrary _library = AudioLibrary();
+  final AutoSplitController _autoSplit = AutoSplitController(appAnalyser);
   SavedAudioEntry? _currentEntry;
 
   late bool _isPlaying = _player.playing;
@@ -55,6 +61,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
   Duration _loopStart = Duration.zero;
   Duration _loopEnd = Duration.zero;
   String? _selectedSegmentId;
+  SegmentFilter _filter = SegmentFilter.all;
 
   final List<StreamSubscription> _subscriptions = [];
 
@@ -77,6 +84,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }
+    _autoSplit.dispose();
     super.dispose();
   }
 
@@ -377,6 +385,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
         _loopStart = Duration.zero;
         _loopEnd = _player.duration ?? _duration;
         _selectedSegmentId = null;
+        _filter = SegmentFilter.all;
       });
 
       await publishNowPlayingMetadata(
@@ -530,6 +539,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
   void _deleteSegment(LoopBookmark segment) {
     setState(() {
       _currentEntry?.segments.removeWhere((s) => s.id == segment.id);
+      _leaveEmptyFilter();
     });
     _saveCurrentEntry();
   }
@@ -552,15 +562,39 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
     });
 
     final entry = _currentEntry!;
+    // Next and previous stay in the kind of segments that the list shows.
+    final segments = _filter.of(entry.segments);
     _openScreen(
       SegmentPlayerScreen(
         player: _player,
-        segments: entry.segments,
-        initialIndex: entry.segments.indexOf(segment),
+        segments: segments,
+        initialIndex: segments.indexOf(segment),
         trackName: entry.name,
         onSegmentsUpdated: _saveCurrentEntry,
       ),
     );
+  }
+
+  /// Goes back to all the segments when the last one of a kind is gone.
+  void _leaveEmptyFilter() {
+    if (_filter.of(_currentEntry?.segments ?? const []).isEmpty) {
+      _filter = SegmentFilter.all;
+    }
+  }
+
+  Future<void> _splitAudio() async {
+    HapticFeedback.mediumImpact();
+    final audio = _currentEntry!;
+    final kinds = await splitAudio(
+      context,
+      audio: audio,
+      library: _library,
+      controller: _autoSplit,
+      openAudio: () => _currentEntry,
+    );
+    // The user may have opened another audio meanwhile.
+    if (kinds == null || !mounted || _currentEntry != audio) return;
+    setState(() => _filter = SegmentFilter.firstOf(kinds));
   }
 
   // Library
@@ -611,6 +645,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
   }
 
   void _deleteAudio(SavedAudioEntry audio) {
+    if (_autoSplit.audio == audio) _autoSplit.cancel();
     _updateLibrary(() {
       _library.audios.remove(audio);
       if (_currentEntry == audio) {
@@ -758,11 +793,24 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
                 ],
               ),
             ),
-            ModelTestButton(audio: entry),
             Expanded(
               child: SegmentList(
                 segments: entry?.segments ?? const [],
+                ayahs: entry?.ayahs,
                 selectedId: _selectedSegmentId,
+                filter: _filter,
+                onFilterChanged: (filter) => setState(() => _filter = filter),
+                splitButton: entry == null
+                    ? null
+                    : ListenableBuilder(
+                        listenable: _autoSplit,
+                        builder: (context, _) => SplitButton(
+                          onPressed: _autoSplit.audio == null
+                              ? _splitAudio
+                              : null,
+                        ),
+                      ),
+                card: AnalysisCard(controller: _autoSplit, openAudio: entry),
                 onOpen: _openSegment,
                 onRename: _renameSegment,
                 onDelete: _deleteSegment,

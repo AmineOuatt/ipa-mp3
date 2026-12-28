@@ -120,6 +120,11 @@ conversion from MP3 was done before, because FFmpeg needs a phone.
 | Mustapha Gharbi, 87 (Warsh) | 19 of 19 | 0 | 100% | 95% | 5 s for 97 s |
 | Like a phone recording, 87 | 19 of 19 | 0 | 89% | 42% (1) | 5 s for 109 s |
 | Like a phone recording, 87 (Warsh) | 17 of 19 | 0 | 82% | 76% | 5 s for 97 s |
+| Omar Al-Qazabri, Hizb 57 (Warsh) | **209 of 209** | 0 | 95% | 90% | 59 s for 30 min |
+| Raad Al Kurdi, Hizb 57 | **206 of 206** | 0 | 86% | 81% | 56 s for 27 min |
+| Idrees Abkr, 55 | 78 of 78 | 0 | 90% | 90% | 22 s for 10 min |
+| Rachid Belalia, 55 (Warsh) | 77 of 77 | 0 | 86% | 87% | 17 s for 9 min |
+| Mohammad Rifat, 81 (very old) | "Not recognised" | 0 | - | - | 15 s for 7 min |
 
 1. The echo of the mosque goes on after the voice, so the ayah ends about half a second later
    than the published time. Nothing is cut, and it never goes into the next ayah.
@@ -135,3 +140,23 @@ All 16 tests pass (`test/auto_segments_test.dart`):
 
 Added to the plan: a reciter who goes back a few ayahs to repeat them does not make the same
 page twice.
+
+## Phase 7. The button, the sheets and the filters
+
+All 15 tests of the screens pass (`test/auto_split_screen_test.dart`), and all 121 other tests of the
+app too. They cover every point of the plan: the menu, the filters with the search, Next and
+Previous, the switch, cancel, discard, the messages, another audio opened during the analysis,
+Arabic, and a small phone (360 x 640).
+
+**For you to approve:** the pictures of each screen, in English and in Arabic, in
+`screens-phase7.png`. The font in the pictures is not the font of the app.
+
+- A surah that is downloaded or used from the Quran browser now keeps the reading of its reciter.
+  Audios that were downloaded before this version do not have it: for them, the last choice is
+  selected.
+- If you split again by the same division, the app asks before it replaces the segments.
+- Segments can only be moved in "All" without a search, so their handles are hidden in the other
+  cases.
+- **Found, but not changed:** on a very narrow phone (320 pixels, such as the first iPhone SE), two
+  older parts of the app are 2 to 8 pixels too wide: the buttons under the waveform and the top
+  of the library.

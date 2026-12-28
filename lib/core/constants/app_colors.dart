@@ -12,6 +12,9 @@ class AppColors {
   static const Color surfaceElevated = Color(0xFF282828);
   static const Color border = Color(0xFF2A2A2A);
 
+  static const Color warning = Color(0xFF3A2E12);
+  static const Color warningText = Color(0xFFF2D27A);
+
   // The segment that is being repeated.
   static const Color selected = Color(0xFF1E3C2D);
   static const Color selectedBorder = Color(0xFF2FBF6C);

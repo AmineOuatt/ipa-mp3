@@ -7,8 +7,14 @@ import '../../../../models/loop_bookmark.dart';
 /// One segment in the list of the open audio.
 class SegmentTile extends StatelessWidget {
   final LoopBookmark segment;
+
+  /// For example `67:1 to 67:30`, if it is known.
+  final String? ayahs;
   final int index;
   final bool isSelected;
+
+  /// Whether it can be dragged to another place.
+  final bool canMove;
   final VoidCallback onTap;
   final VoidCallback onRename;
   final VoidCallback onDelete;
@@ -16,8 +22,10 @@ class SegmentTile extends StatelessWidget {
   const SegmentTile({
     super.key,
     required this.segment,
+    this.ayahs,
     required this.index,
     required this.isSelected,
+    required this.canMove,
     required this.onTap,
     required this.onRename,
     required this.onDelete,
@@ -25,8 +33,8 @@ class SegmentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final start = formatDurationWithMs(segment.start);
-    final end = formatDurationWithMs(segment.end);
+    final format = segment.kind == null ? formatDurationWithMs : formatDuration;
+    final times = '${format(segment.start)} - ${format(segment.end)}';
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 3),
@@ -40,7 +48,7 @@ class SegmentTile extends StatelessWidget {
       child: ListTile(
         dense: true,
         minVerticalPadding: 4,
-        contentPadding: const EdgeInsets.only(left: 12, right: 2),
+        contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 2),
         leading: Icon(
           Icons.bookmark,
           size: 18,
@@ -58,7 +66,9 @@ class SegmentTile extends StatelessWidget {
           ),
         ),
         subtitle: Text(
-          '$start - $end',
+          [?ayahs, times].join(', '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: isSelected ? AppColors.selectedText : Colors.grey,
             fontSize: 12,
@@ -68,14 +78,15 @@ class SegmentTile extends StatelessWidget {
           spacing: 2,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ReorderableDragStartListener(
-              index: index,
-              child: const Icon(
-                Icons.drag_indicator,
-                color: Colors.grey,
-                size: 18,
+            if (canMove)
+              ReorderableDragStartListener(
+                index: index,
+                child: const Icon(
+                  Icons.drag_indicator,
+                  color: Colors.grey,
+                  size: 18,
+                ),
               ),
-            ),
             _smallButton(
               const Icon(Icons.edit, color: Colors.grey, size: 17),
               onRename,

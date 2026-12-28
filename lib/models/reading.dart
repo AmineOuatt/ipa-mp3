@@ -4,9 +4,17 @@ enum Reading {
   hafs,
   warsh;
 
-  /// For example `Hafs`. It is the same word in the names of segments.
+  /// For example `Hafs`.
   String get label => name[0].toUpperCase() + name.substring(1);
 
   static Reading? fromName(Object? name) =>
       Reading.values.where((reading) => reading.name == name).firstOrNull;
+
+  /// Finds it in what mp3quran.net calls a recitation, for example "ورش عن
+  /// نافع من طريق الأزرق". Returns null for the other ways of reading.
+  static Reading? fromRiwaya(String riwaya) {
+    if (riwaya.contains('ورش')) return warsh;
+    if (riwaya.contains('حفص')) return hafs;
+    return null;
+  }
 }

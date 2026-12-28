@@ -403,6 +403,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download Playlist'**
   String get downloadPlaylist;
+
+  /// No description provided for @savedSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Segments'**
+  String get savedSegments;
+
+  /// No description provided for @noSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'No segments saved yet.'**
+  String get noSegments;
+
+  /// No description provided for @noMatchingSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching segments.'**
+  String get noMatchingSegments;
+
+  /// No description provided for @split.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get split;
+
+  /// No description provided for @splitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Split this audio by'**
+  String get splitTitle;
+
+  /// No description provided for @splitSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one or more. It works offline.'**
+  String get splitSubtitle;
+
+  /// No description provided for @reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get reading;
+
+  /// No description provided for @readingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The mushaf to follow'**
+  String get readingHint;
+
+  /// No description provided for @hafs.
+  ///
+  /// In en, this message translates to:
+  /// **'Hafs'**
+  String get hafs;
+
+  /// No description provided for @warsh.
+  ///
+  /// In en, this message translates to:
+  /// **'Warsh'**
+  String get warsh;
+
+  /// No description provided for @page.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get page;
+
+  /// No description provided for @rub.
+  ///
+  /// In en, this message translates to:
+  /// **'Rub\''**
+  String get rub;
+
+  /// No description provided for @nisf.
+  ///
+  /// In en, this message translates to:
+  /// **'Nisf'**
+  String get nisf;
+
+  /// No description provided for @hizb.
+  ///
+  /// In en, this message translates to:
+  /// **'Hizb'**
+  String get hizb;
+
+  /// No description provided for @juz.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz'**
+  String get juz;
+
+  /// No description provided for @pageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each page of the Madani mushaf'**
+  String get pageHint;
+
+  /// No description provided for @rubHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each quarter of a hizb'**
+  String get rubHint;
+
+  /// No description provided for @nisfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each half of a hizb'**
+  String get nisfHint;
+
+  /// No description provided for @hizbHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each full hizb'**
+  String get hizbHint;
+
+  /// No description provided for @juzHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each full juz, two hizb'**
+  String get juzHint;
+
+  /// No description provided for @pageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String pageName(int number);
+
+  /// No description provided for @rubName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hizb {hizb}, rub\' {part}'**
+  String rubName(int hizb, int part);
+
+  /// No description provided for @nisfName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hizb {hizb}, nisf {part}'**
+  String nisfName(int hizb, int part);
+
+  /// No description provided for @hizbName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hizb {number}'**
+  String hizbName(int number);
+
+  /// No description provided for @juzName.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz {number}'**
+  String juzName(int number);
+
+  /// No description provided for @segmentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 segment} other{{count} segments}}'**
+  String segmentCount(int count);
+
+  /// No description provided for @alreadySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved, {count, plural, =1{1 segment} other{{count} segments}}'**
+  String alreadySaved(int count);
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @findingAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the ayahs, {percent}%'**
+  String findingAyahs(int percent);
+
+  /// No description provided for @keepListening.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep listening'**
+  String get keepListening;
+
+  /// No description provided for @found.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} found'**
+  String found(String what);
+
+  /// No description provided for @hizbRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Hizb {first} to {last}'**
+  String hizbRange(int first, int last);
+
+  /// No description provided for @foundSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} to {last}, {count} surahs, in {reading}.'**
+  String foundSurahs(String first, String last, int count, String reading);
+
+  /// No description provided for @foundAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs {first} to {last}, in {reading}.'**
+  String foundAyahs(String first, String last, String reading);
+
+  /// No description provided for @hardToHearOne.
+  ///
+  /// In en, this message translates to:
+  /// **'One ayah on page {page} was hard to hear.'**
+  String hardToHearOne(int page);
+
+  /// No description provided for @hardToHearOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs were hard to hear, on page {page}.'**
+  String hardToHearOnPage(int count, int page);
+
+  /// No description provided for @hardToHearOnPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs were hard to hear, on pages {pages}.'**
+  String hardToHearOnPages(int count, String pages);
+
+  /// No description provided for @hardToHearMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs were hard to hear. Some cuts may be a little off.'**
+  String hardToHearMany(int count);
+
+  /// No description provided for @saveSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {count, plural, =1{1 segment} other{{count} segments}}'**
+  String saveSegments(int count);
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @replaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the saved segments?'**
+  String get replaceTitle;
+
+  /// No description provided for @replaceText.
+  ///
+  /// In en, this message translates to:
+  /// **'This audio is already split by: {kinds}. These segments will be replaced. All the others stay.'**
+  String replaceText(String kinds);
+
+  /// No description provided for @replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replace;
+
+  /// No description provided for @ayahRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} to {last}'**
+  String ayahRange(String first, String last);
+
+  /// No description provided for @show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show:'**
+  String get show;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get filterMine;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search...'**
+  String get search;
+
+  /// No description provided for @splitOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'This audio plays from the internet. Download it first, then split it.'**
+  String get splitOnline;
+
+  /// No description provided for @splitNotRecognised.
+  ///
+  /// In en, this message translates to:
+  /// **'No ayahs were recognised in this audio. The sound may not be clear enough.'**
+  String get splitNotRecognised;
+
+  /// No description provided for @splitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This audio could not be split. Please try again.'**
+  String get splitFailed;
 }
 
 class _AppLocalizationsDelegate

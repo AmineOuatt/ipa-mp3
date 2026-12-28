@@ -36,6 +36,9 @@ class AnalysisException implements Exception {
   String toString() => 'AnalysisException: ${problem.name} ${cause ?? ''}';
 }
 
+/// The analyser of the app. The tests replace it.
+RecitationAnalyser appAnalyser = RecitationAnalyser();
+
 /// Listens to one audio and finds its ayahs. Everything happens on the phone.
 class RecitationAnalyser {
   RecitationAnalyser({
@@ -53,7 +56,7 @@ class RecitationAnalyser {
 
   /// The words of [audio], with their times. [onProgress] gets a number from 0
   /// to 1. This is the slow part, and does not depend on the reading.
-  Future<List<HeardWord>> listen(
+  Future<HeardAudio> listen(
     SavedAudioEntry audio, {
     void Function(double progress)? onProgress,
   }) async {
@@ -76,7 +79,7 @@ class RecitationAnalyser {
       _stopIfCancelled();
       final (loudness, pieces) = await _measure(wav);
       _stopIfCancelled();
-      if (pieces.isEmpty) return [];
+      if (pieces.isEmpty) return HeardAudio([], loudness.length);
 
       model = await openModel();
       final words = <HeardWord>[];
@@ -91,7 +94,7 @@ class RecitationAnalyser {
         onProgress?.call(to / pieces.last.$2);
       }
       _stopIfCancelled();
-      return loudness.withRealEnds(words);
+      return HeardAudio(loudness.withRealEnds(words), loudness.length);
     } on AnalysisException {
       rethrow;
     } catch (e) {

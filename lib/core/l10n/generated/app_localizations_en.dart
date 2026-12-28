@@ -162,4 +162,215 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadPlaylist => 'Download Playlist';
+
+  @override
+  String get savedSegments => 'Saved Segments';
+
+  @override
+  String get noSegments => 'No segments saved yet.';
+
+  @override
+  String get noMatchingSegments => 'No matching segments.';
+
+  @override
+  String get split => 'Split';
+
+  @override
+  String get splitTitle => 'Split this audio by';
+
+  @override
+  String get splitSubtitle => 'Choose one or more. It works offline.';
+
+  @override
+  String get reading => 'Reading';
+
+  @override
+  String get readingHint => 'The mushaf to follow';
+
+  @override
+  String get hafs => 'Hafs';
+
+  @override
+  String get warsh => 'Warsh';
+
+  @override
+  String get page => 'Page';
+
+  @override
+  String get rub => 'Rub\'';
+
+  @override
+  String get nisf => 'Nisf';
+
+  @override
+  String get hizb => 'Hizb';
+
+  @override
+  String get juz => 'Juz';
+
+  @override
+  String get pageHint => 'Each page of the Madani mushaf';
+
+  @override
+  String get rubHint => 'Each quarter of a hizb';
+
+  @override
+  String get nisfHint => 'Each half of a hizb';
+
+  @override
+  String get hizbHint => 'Each full hizb';
+
+  @override
+  String get juzHint => 'Each full juz, two hizb';
+
+  @override
+  String pageName(int number) {
+    return 'Page $number';
+  }
+
+  @override
+  String rubName(int hizb, int part) {
+    return 'Hizb $hizb, rub\' $part';
+  }
+
+  @override
+  String nisfName(int hizb, int part) {
+    return 'Hizb $hizb, nisf $part';
+  }
+
+  @override
+  String hizbName(int number) {
+    return 'Hizb $number';
+  }
+
+  @override
+  String juzName(int number) {
+    return 'Juz $number';
+  }
+
+  @override
+  String segmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segments',
+      one: '1 segment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alreadySaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segments',
+      one: '1 segment',
+    );
+    return 'Already saved, $_temp0';
+  }
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String findingAyahs(int percent) {
+    return 'Finding the ayahs, $percent%';
+  }
+
+  @override
+  String get keepListening => 'You can keep listening';
+
+  @override
+  String found(String what) {
+    return '$what found';
+  }
+
+  @override
+  String hizbRange(int first, int last) {
+    return 'Hizb $first to $last';
+  }
+
+  @override
+  String foundSurahs(String first, String last, int count, String reading) {
+    return '$first to $last, $count surahs, in $reading.';
+  }
+
+  @override
+  String foundAyahs(String first, String last, String reading) {
+    return 'Ayahs $first to $last, in $reading.';
+  }
+
+  @override
+  String hardToHearOne(int page) {
+    return 'One ayah on page $page was hard to hear.';
+  }
+
+  @override
+  String hardToHearOnPage(int count, int page) {
+    return '$count ayahs were hard to hear, on page $page.';
+  }
+
+  @override
+  String hardToHearOnPages(int count, String pages) {
+    return '$count ayahs were hard to hear, on pages $pages.';
+  }
+
+  @override
+  String hardToHearMany(int count) {
+    return '$count ayahs were hard to hear. Some cuts may be a little off.';
+  }
+
+  @override
+  String saveSegments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segments',
+      one: '1 segment',
+    );
+    return 'Save $_temp0';
+  }
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get replaceTitle => 'Replace the saved segments?';
+
+  @override
+  String replaceText(String kinds) {
+    return 'This audio is already split by: $kinds. These segments will be replaced. All the others stay.';
+  }
+
+  @override
+  String get replace => 'Replace';
+
+  @override
+  String ayahRange(String first, String last) {
+    return '$first to $last';
+  }
+
+  @override
+  String get show => 'Show:';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterMine => 'Mine';
+
+  @override
+  String get search => 'Search...';
+
+  @override
+  String get splitOnline =>
+      'This audio plays from the internet. Download it first, then split it.';
+
+  @override
+  String get splitNotRecognised =>
+      'No ayahs were recognised in this audio. The sound may not be clear enough.';
+
+  @override
+  String get splitFailed => 'This audio could not be split. Please try again.';
 }

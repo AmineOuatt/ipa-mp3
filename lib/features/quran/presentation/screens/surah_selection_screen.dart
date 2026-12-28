@@ -56,6 +56,8 @@ class _SurahSelectionScreenState extends State<SurahSelectionScreen> {
     widget.suwarList,
   );
 
+  Reading? get _reading => Reading.fromRiwaya('${widget.moshaf['name']}');
+
   @override
   void initState() {
     super.initState();
@@ -141,6 +143,7 @@ class _SurahSelectionScreenState extends State<SurahSelectionScreen> {
         sourceReciterName: widget.reciterName,
         sourceSurahName: surah['name']?.toString(),
         sourceSurahId: surah['id']?.toString(),
+        sourceReading: _reading,
       ),
     );
   }
@@ -163,6 +166,7 @@ class _SurahSelectionScreenState extends State<SurahSelectionScreen> {
       reciterName: widget.reciterName,
       surah: surah,
       audioUrl: url,
+      reading: _reading,
     );
     if (!mounted) return;
     showDownloadMessage(
@@ -193,6 +197,7 @@ class _SurahSelectionScreenState extends State<SurahSelectionScreen> {
         serverUrl: widget.moshaf['server'],
         suwarToDownload: _suwar,
         customFolderName: folder,
+        reading: _reading,
       ),
       message: (count, folder) => 'Queued $count suwar in folder "$folder"',
     );

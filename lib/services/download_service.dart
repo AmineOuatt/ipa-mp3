@@ -123,6 +123,7 @@ class DownloadService {
     required String reciterName,
     required dynamic surah,
     required String audioUrl,
+    Reading? reading,
   }) async {
     _enqueue(
       DownloadTask(
@@ -131,6 +132,7 @@ class DownloadService {
         title: '$reciterName - ${surah['name']}',
         author: reciterName,
         groupName: reciterName,
+        reading: reading,
       ),
     );
   }
@@ -252,6 +254,7 @@ class DownloadService {
     required String serverUrl,
     required List<dynamic> suwarToDownload,
     String? customFolderName,
+    Reading? reading,
   }) async {
     final playlistId = 'quran_$reciterName';
     final existingFolder = await _findPlaylistFolder(playlistId);
@@ -285,6 +288,7 @@ class DownloadService {
           groupName: folderName,
           playlistIndex: index,
           customFilename: filename,
+          reading: reading,
         ),
         filename: finished ?? '$filename.mp3',
         isDone: finished != null,
@@ -751,6 +755,7 @@ class DownloadService {
         groupId: task.targetGroupId,
         sourceReciterName: task.author,
         playlistIndex: task.playlistIndex,
+        sourceReading: task.reading,
       ),
     );
   }
