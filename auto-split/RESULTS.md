@@ -44,6 +44,31 @@ see phase 4.
 - **The large model (66 MB) is not better:** 14.0% to 14.4%. The app uses the small one, 19 MB.
 - **Speed on this PC:** 20 to 35 times faster than the audio.
 
+**Compared with Tarteel's public model** (`tarteel-ai/whisper-base-ar-quran`), on the first
+minute of each recording. Words wrong:
+
+| Recording | Reading | Our model | Tarteel's |
+|---|---|---|---|
+| Idrees Abkr, 55 | Hafs | 17.9% | **12.8%** |
+| Bandar Balilah, 87 | Hafs | 18.4% | **10.5%** |
+| Raad Al Kurdi, Hizb 57 | Hafs | 12.3% | 12.3% |
+| Islam Sobhi, 112 to 114 | Hafs | 37.0% | 37.0% |
+| Mohammad Rifat, 81 | Hafs | **69.2%** | 115.4% |
+| Like a phone recording, 87 | Hafs | **31.6%** | 84.2% |
+| Rachid Belalia, 55 | Warsh | **9.3%** | 25.6% |
+| Omar Al-Qazabri, Hizb 57 | Warsh | **15.4%** | 21.2% |
+| Mustapha Gharbi, 87 | Warsh | **15.7%** | 25.5% |
+| Benkirane, 108 | Warsh | 28.6% | **7.1%** |
+| Laayoun El Kouchi, 112 to 114 | Warsh | 28.6% | **22.9%** |
+| Like a phone recording, 87 | Warsh | **43.8%** | 56.2% |
+| **All** | | **24.4%** | 31.2% |
+
+- These numbers are higher than in the first table, because the parts are short and the basmala
+  is counted. A result over 100% means that the model wrote more wrong words than there are words.
+- Our model is better on most Warsh recordings and on noisy sound. Tarteel's is better on
+  some clean Hafs ones.
+- Tarteel's needs about as long as the audio itself on this PC. Ours is 15 to 35 times faster.
+
 **For you to test:** a real phone recording and a YouTube recitation. None was tested here.
 
 ## Phase 2. The Quran data
@@ -160,3 +185,38 @@ Arabic, and a small phone (360 x 640).
 - **Found, but not changed:** on a very narrow phone (320 pixels, such as the first iPhone SE), two
   older parts of the app are 2 to 8 pixels too wide: the buttons under the waveform and the top
   of the library.
+
+## Phase 9. The mushaf
+
+Done before phase 8, so that the app that is tested and released has everything.
+
+All 11 tests pass (`test/mushaf_test.dart`), and all 137 other tests of the app too:
+
+- Page 562 opens at 67:1 in both readings. Hizb 57, rub' 2 opens at 68:1 in Hafs, in the
+  middle of page 564, and at 68:19 in Warsh. The end of Al-Mulk is just above.
+- Scrolling reaches pages 1 and 604.
+- The green ayah is the recited one, also after a jump of 5 seconds, a jump far away and when the
+  segment starts again. Scrolling by hand is not interrupted. After 5 seconds it follows again.
+- At-Tawbah has no basmala, and Al-Fatiha has it once.
+- **Both fonts have every letter and sign of their text**, on all 604 pages.
+- An audio that was never split: the book is grey, with its message.
+- A small phone with large text, in English and in Arabic.
+- With the switch off, every pixel is the same as before, except the switch.
+
+**A bug found and corrected.** It was already in v4.7: after Next in the segment player, the main
+screen still repeated the old segment, so the audio jumped back to it. Now the segment player
+repeats its own segment, and the main screen goes on with the last one
+(`test/segment_player_test.dart`).
+
+**For you to do:**
+
+- Approve the pictures in `screens-phase9.png`.
+- On a real phone: is scrolling smooth?
+- Compare 3 pages of each reading with a printed mushaf, and read several others. The words come
+  from the files of the King Fahd Complex and are not changed, but only a reader can approve them.
+
+**Known limits:**
+
+- The pages hold the right ayahs, but their lines do not break where the printed ones do.
+- An ayah that is taller than the screen, such as 2:282, does not scroll by itself while it is
+  recited.

@@ -582,6 +582,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
         segments: segments,
         initialIndex: segments.indexOf(segment),
         trackName: entry.name,
+        ayahs: entry.ayahs,
         onSegmentChanged: (segment) => last = segment,
         onSegmentsUpdated: _saveCurrentEntry,
       ),

@@ -120,5 +120,8 @@
   "search": "Search...",
   "splitOnline": "This audio plays from the internet. Download it first, then split it.",
   "splitNotRecognised": "No ayahs were recognised in this audio. The sound may not be clear enough.",
-  "splitFailed": "This audio could not be split. Please try again."
+  "splitFailed": "This audio could not be split. Please try again.",
+  "mushafUnknown": "Split this audio first to see the mushaf",
+  "showCover": "Normal view",
+  "showMushaf": "Mushaf"
 }

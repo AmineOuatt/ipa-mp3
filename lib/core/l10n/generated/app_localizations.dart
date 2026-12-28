@@ -709,6 +709,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This audio could not be split. Please try again.'**
   String get splitFailed;
+
+  /// No description provided for @mushafUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Split this audio first to see the mushaf'**
+  String get mushafUnknown;
+
+  /// No description provided for @showCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal view'**
+  String get showCover;
+
+  /// No description provided for @showMushaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Mushaf'**
+  String get showMushaf;
 }
 
 class _AppLocalizationsDelegate

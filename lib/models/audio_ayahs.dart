@@ -24,6 +24,19 @@ class AudioAyahs {
       if (_shared(ayah, start, end) >= _least(ayah)) ayah,
   ];
 
+  /// The place in [of] of the ayah that is recited at [position]. In a pause it
+  /// is the one before it. Returns null before the first ayah.
+  int? at(Reading reading, Duration position) {
+    final ayahs = of(reading);
+    var from = 0;
+    var to = ayahs.length;
+    while (from < to) {
+      final middle = (from + to) ~/ 2;
+      ayahs[middle].start <= position ? from = middle + 1 : to = middle;
+    }
+    return from == 0 ? null : from - 1;
+  }
+
   static Duration _shared(FoundAyah ayah, Duration start, Duration end) =>
       (ayah.end < end ? ayah.end : end) -
       (ayah.start > start ? ayah.start : start);

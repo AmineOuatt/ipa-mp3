@@ -12,6 +12,10 @@ class AppColors {
   static const Color surfaceElevated = Color(0xFF282828);
   static const Color border = Color(0xFF2A2A2A);
 
+  // The mushaf.
+  static const Color ayah = Color(0xFF1F5C3B);
+  static const Color otherText = Color(0xFF9A9A9A);
+
   static const Color warning = Color(0xFF3A2E12);
   static const Color warningText = Color(0xFFF2D27A);
 

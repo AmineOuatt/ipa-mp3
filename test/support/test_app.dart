@@ -200,7 +200,12 @@ Future<void> useLocalFonts() async {
         if (key == 'AssetManifest.bin') {
           return manifest;
         }
-        return fontAssets.contains(key) ? font : null;
+        if (fontAssets.contains(key)) return font;
+        // The files of the app, such as the text of the Quran.
+        final file = File(key);
+        return key.startsWith('assets/') && file.existsSync()
+            ? ByteData.sublistView(file.readAsBytesSync())
+            : null;
       });
 
   AppTheme.darkTheme;

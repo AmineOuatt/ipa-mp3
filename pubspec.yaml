@@ -43,6 +43,15 @@ flutter:
     - assets/models/
     - assets/quran/
 
+  # Fonts of the King Fahd Complex. Their licence does not allow changes.
+  fonts:
+    - family: UthmanicHafs
+      fonts:
+        - asset: assets/fonts/uthmanic_hafs.ttf
+    - family: UthmanicWarsh
+      fonts:
+        - asset: assets/fonts/uthmanic_warsh.ttf
+
 flutter_icons:
   android: true
   ios: true

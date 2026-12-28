@@ -12,7 +12,7 @@ This is a Flutter-based mobile application designed to help users (such as music
 4. **Segment Bookmarking**: Users can name and save their currently selected loop range as a segment. 
 5. **Audio Library Manager**: Saves metadata (file paths, names, and associated segments) into local storage device data using JSON within `shared_preferences`.
 6. **Auto Split**: The Split button listens to a recitation and finds its ayahs, on the phone and without internet. It then makes a segment for each page, rub', nisf, hizb or juz, in Hafs or in Warsh.
-7. **Dedicated Segment Player**: Tapping on a saved segment opens a modern, "Spotify-style" player screen (`SegmentPlayerScreen`) focused solely on playing that specific loop, featuring play/pause, skip controls, and loop toggles.
+7. **Dedicated Segment Player**: Tapping on a saved segment opens a modern, "Spotify-style" player screen (`SegmentPlayerScreen`) focused solely on playing that specific loop, featuring play/pause, skip controls, and loop toggles. A switch replaces the cover with the **mushaf**, which opens at the first ayah of the segment and follows the recitation.
 
 ## Tech Stack & Dependencies
 * **Framework**: Flutter / Dart
@@ -23,7 +23,7 @@ This is a Flutter-based mobile application designed to help users (such as music
 * **Online Audio**: `http` (the mp3quran.net API and direct downloads), `youtube_explode_dart` (YouTube videos and playlists)
 * **Speech Recognition**: `sherpa_onnx` with the model `Abdou/quran-asr-tiny` (MIT, trained on Hafs and Warsh)
 * **Audio Conversion**: `ffmpeg_kit_flutter_new_min` (LGPL 3.0)
-* **Theming**: `google_fonts` (the Plus Jakarta Sans font)
+* **Theming**: `google_fonts` (the Plus Jakarta Sans font), and the Uthmanic Hafs and Warsh fonts of the King Fahd Complex for the mushaf. Their files must not be changed
 
 ## Architecture & Core Models
 The code is split by feature. Screens hold the state, and small widgets draw it.
@@ -37,6 +37,7 @@ lib/
   shared/       Widgets used by several features
   features/     player, library, quran, downloads, auto_split, settings, about
 assets/
+  fonts/        The fonts of the mushaf
   models/       The speech model
   quran/        The text of the Quran, with pages and rub', in Hafs and Warsh
 ```
@@ -54,6 +55,7 @@ assets/
 * **`DownloadService`**: Runs the download queue, two at a time, and notes the state of each folder in its `.playlist.json`.
 * **`YoutubeService`**: Finds videos, playlists and the streams that can be downloaded.
 * **`RecitationAnalyser`**: Finds the ayahs of an audio. It converts it (`AudioConverter`), cuts it at the pauses (`Loudness`), writes what is said (`RecitationModel`) and looks for it in the Quran (`AyahMatcher`). `auto_segments.dart` then makes the segments. The tests and their results are in `auto-split/RESULTS.md`.
+* **`Mushaf`**: The pages of the Quran in one reading. `MushafView` shows them, and only builds the pages near the screen.
 
 ### Main UI Components
 1. **`AudioLooperScreen` (Main Entry)**:
@@ -72,7 +74,7 @@ assets/
 
 ## Data Flow
 - **Audio Loading**: `_openAudio` loads an audio into the player and adds it to the library. The waveform is a placeholder: `_drawWaveform` makes 96 random values, because the player cannot read the sound of a file.
-- **Progress Tracking**: `_onPosition` follows the live playtime. When the position exceeds `_loopEnd` while looping is enabled, the app natively triggers a `seek` back to `_loopStart` to prevent playback stoppage.
+- **Progress Tracking**: `_onPosition` follows the live playtime. When the position exceeds `_loopEnd` while looping is enabled, the app natively triggers a `seek` back to `_loopStart` to prevent playback stoppage. While the segment player is open, it repeats its own segment instead.
 - **Storage**: Any changes to names, saved loops, or newly imported files are saved at once by `AudioLibrary`, as JSON in `SharedPreferences`.
 
 ## UI/UX Design & User Experience

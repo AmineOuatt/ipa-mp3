@@ -415,4 +415,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get splitFailed => 'تعذر تقسيم هذا التسجيل. حاول مرة أخرى.';
+
+  @override
+  String get mushafUnknown => 'قسم هذا التسجيل أولا لرؤية المصحف';
+
+  @override
+  String get showCover => 'العرض العادي';
+
+  @override
+  String get showMushaf => 'المصحف';
 }

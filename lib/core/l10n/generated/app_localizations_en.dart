@@ -373,4 +373,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splitFailed => 'This audio could not be split. Please try again.';
+
+  @override
+  String get mushafUnknown => 'Split this audio first to see the mushaf';
+
+  @override
+  String get showCover => 'Normal view';
+
+  @override
+  String get showMushaf => 'Mushaf';
 }
