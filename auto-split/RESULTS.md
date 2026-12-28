@@ -190,7 +190,7 @@ Arabic, and a small phone (360 x 640).
 
 Done before phase 8, so that the app that is tested and released has everything.
 
-All 11 tests pass (`test/mushaf_test.dart`), and all 137 other tests of the app too:
+All 12 tests pass (`test/mushaf_test.dart`), and all 137 other tests of the app too:
 
 - Page 562 opens at 67:1 in both readings. Hizb 57, rub' 2 opens at 68:1 in Hafs, in the
   middle of page 564, and at 68:19 in Warsh. The end of Al-Mulk is just above.
@@ -220,3 +220,48 @@ repeats its own segment, and the main screen goes on with the last one
 - The pages hold the right ayahs, but their lines do not break where the printed ones do.
 - An ayah that is taller than the screen, such as 2:282, does not scroll by itself while it is
   recited.
+
+## Phase 8. The app on an emulator, and the release
+
+**No real phone was used.** The release build ran on an Android 17 emulator on this PC, in
+airplane mode:
+
+| Test | Result |
+|---|---|
+| MP3 of 109 seconds (Bandar Balilah, 87) | 19 of 19 ayahs, in less than 6 seconds |
+| MP3 of 51 minutes (Hizb 57, recited twice) | All 10 pages and 4 rub', twice, in about 1 minute |
+| Cuts of the first 3 pages of the 51 minutes | In the same second as the published times |
+| Most memory used by the app | 435 MB |
+| Temporary file after the split | Deleted |
+| Mushaf | Opens at the first ayah of the segment, and stays there after Next and -5s |
+
+A real phone is slower than this PC, so it will need more time.
+
+**A bug found there and corrected:** when a segment started again, the mushaf scrolled up to the
+ayah before it.
+
+**Size of the app.** The speech model and FFmpeg need large libraries:
+
+| | v4.7 | v4.8 |
+|---|---|---|
+| Android | 60 MB | 103 MB (215 MB before the libraries were compressed) |
+| iPhone | 10 MB | 44 MB |
+
+About 30 MB of the Android app is only for emulators such as BlueStacks. Without it, the app
+does not run there.
+
+GitHub builds both the Android and the iPhone app. **The iPhone app was never opened:** there
+was no iPhone or Mac to test it.
+
+**For you to test:**
+
+- [ ] On your phone: a downloaded surah, an imported MP3 and a YouTube recitation, by page, rub',
+      nisf, hizb and juz.
+- [ ] A recording made with a phone. This is the weakest case, see phase 1.
+- [ ] A 1-hour recording: the time, the battery and the heat.
+- [ ] Screen off, and a phone call, during the analysis.
+- [ ] An older or cheaper phone, and an iPhone.
+
+**Before the next release: a permanent signing key.** GitHub signs every release with a new key,
+so Android refuses to update the app. It must be uninstalled first, and that deletes the
+library and the segments.
