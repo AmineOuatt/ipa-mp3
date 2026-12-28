@@ -19,6 +19,7 @@ import '../../../../services/audio_library.dart';
 import '../../../../services/download_service.dart';
 import '../../../../services/notification_service.dart';
 import '../../../../shared/widgets/name_dialog.dart';
+import '../../../auto_split/presentation/widgets/model_test_button.dart';
 import '../../../downloads/presentation/screens/youtube_download_screen.dart';
 import '../../../library/presentation/widgets/group_dialogs.dart';
 import '../../../library/presentation/widgets/library_panel.dart';
@@ -756,6 +757,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
                 ],
               ),
             ),
+            ModelTestButton(audio: entry),
             Expanded(
               child: SegmentList(
                 segments: entry?.segments ?? const [],

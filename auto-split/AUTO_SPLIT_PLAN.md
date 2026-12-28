@@ -54,7 +54,7 @@ flowchart LR
 | 1. Prove the model on a PC | A folder outside the project | Done, see `RESULTS.md` |
 | **Owner approves the results** | | The owner asked to go on without waiting |
 | 2. Add the Quran data | `assets/quran/` | Done. The owner still has to compare with a printed mushaf |
-| 3. Run the model in the app | `assets/models/`, `lib/services/` | To do |
+| 3. Run the model in the app | `assets/models/`, `lib/services/` | Done. Still to test on a real phone |
 | **Owner approves the speed on a phone** | | The owner asked to go on. Still to test on a phone |
 | 4. Find the ayahs | `lib/services/`, `test/` | To do |
 | 5. Analyse a whole audio | `lib/services/`, `test/` | To do |

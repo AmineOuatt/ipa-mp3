@@ -25,6 +25,8 @@ dependencies:
   flutter_local_notifications: ^17.1.2
   home_widget: ^0.10.0
   youtube_explode_dart: ^3.1.0
+  sherpa_onnx: ^2.0.4
+  ffmpeg_kit_flutter_new_min: ^5.0.2
 
 dev_dependencies:
   flutter_test:
@@ -38,6 +40,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/models/
     - assets/quran/
 
 flutter_icons:

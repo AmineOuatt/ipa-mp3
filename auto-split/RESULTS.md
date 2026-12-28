@@ -58,3 +58,18 @@ All 8 tests pass (`test/quran_data_test.dart`):
 
 - [ ] Compare 3 pages and 3 rub' of each reading with a printed mushaf.
 - [ ] Read the terms of use of the King Fahd texts before a release.
+
+## Phase 3. The model in the app
+
+**It gives the same result as on the PC.** The code of the app and the Python code of phase 1
+heard exactly the same words, at the same times, in 2 recordings (124 words). This was
+tested with the real model on this PC.
+
+- The model, 19 MB, is inside the app. Nothing is downloaded.
+- `ffmpeg_kit_flutter_new_min` converts the audio. Its licence is LGPL 3.0.
+- **Android:** nothing changes. It needs Android 7, and the app already needed it.
+- **iPhone:** the app now needs **iOS 15**, before it was iOS 12. iPhones that stay on iOS 12
+  lose the app: 5s, 6 and 6 Plus. Every iPhone that has iOS 13 or 14 can update to 15.
+- A temporary button, "Test the model", shows the words and the time taken. Phase 7 removes it.
+
+The size of the app, and the tests on a phone, are in phase 8.
