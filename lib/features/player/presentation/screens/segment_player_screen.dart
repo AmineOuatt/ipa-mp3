@@ -17,6 +17,9 @@ class SegmentPlayerScreen extends StatefulWidget {
   final List<LoopBookmark> segments;
   final int initialIndex;
   final String trackName;
+
+  /// Called when another segment starts.
+  final ValueChanged<LoopBookmark> onSegmentChanged;
   final VoidCallback onSegmentsUpdated;
 
   const SegmentPlayerScreen({
@@ -25,6 +28,7 @@ class SegmentPlayerScreen extends StatefulWidget {
     required this.segments,
     required this.initialIndex,
     required this.trackName,
+    required this.onSegmentChanged,
     required this.onSegmentsUpdated,
   });
 
@@ -51,7 +55,13 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
     super.initState();
     _positionSubscription = widget.player.positionStream.listen(_onPosition);
     _stateSubscription = widget.player.playerStateStream.listen((state) {
-      if (mounted) setState(() => _isPlaying = state.playing);
+      if (!mounted) return;
+      setState(() => _isPlaying = state.playing);
+      // The audio may stop a little before the end of its last segment.
+      if (state.processingState == ProcessingState.completed &&
+          widget.player.position > _segment.start) {
+        _onEnd();
+      }
     });
   }
 
@@ -65,8 +75,10 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
   void _onPosition(Duration position) {
     if (!mounted) return;
     setState(() => _position = position);
-    if (position < _segment.end) return;
+    if (position >= _segment.end) _onEnd();
+  }
 
+  void _onEnd() {
     if (_isLooping) {
       widget.player.seek(_segment.start);
     } else if (_isLastSegment) {
@@ -78,6 +90,7 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
 
   void _playSegment(int index) {
     setState(() => _currentIndex = index);
+    widget.onSegmentChanged(_segment);
     widget.player.seek(_segment.start);
   }
 
@@ -114,7 +127,16 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
 
   void _togglePlaying() {
     HapticFeedback.mediumImpact();
-    _isPlaying ? widget.player.pause() : widget.player.play();
+    if (_isPlaying) {
+      widget.player.pause();
+      return;
+    }
+    // After the last segment, it starts again.
+    if (_position >= _segment.end ||
+        widget.player.processingState == ProcessingState.completed) {
+      widget.player.seek(_segment.start);
+    }
+    widget.player.play();
   }
 
   Future<void> _editBounds() async {

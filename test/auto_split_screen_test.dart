@@ -221,7 +221,7 @@ void main() {
     final selected = app.tester
         .widgetList<SegmentTile>(find.byType(SegmentTile))
         .where((tile) => tile.isSelected);
-    expect(selected.map((tile) => tile.segment.name), ['Hizb 57, rub\' 1']);
+    expect(selected.map((tile) => tile.segment.name), ['Hizb 57, rub\' 3']);
   });
 
   testApp(

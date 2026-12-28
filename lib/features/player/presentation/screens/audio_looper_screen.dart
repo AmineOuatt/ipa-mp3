@@ -61,6 +61,9 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
   Duration _loopStart = Duration.zero;
   Duration _loopEnd = Duration.zero;
   String? _selectedSegmentId;
+
+  /// The segment player repeats its segment itself.
+  bool _isSegmentPlayerOpen = false;
   SegmentFilter _filter = SegmentFilter.all;
 
   final List<StreamSubscription> _subscriptions = [];
@@ -159,7 +162,10 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
     if (!mounted) return;
     setState(() => _position = position);
 
-    if (_isLooping && _loopEnd > Duration.zero && position >= _loopEnd) {
+    if (_isLooping &&
+        !_isSegmentPlayerOpen &&
+        _loopEnd > Duration.zero &&
+        position >= _loopEnd) {
       _player.seek(_loopStart);
     }
     _showPlaybackNotification();
@@ -184,7 +190,8 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
       NotificationService().cancelNotification();
     }
 
-    if (state.processingState == ProcessingState.completed) {
+    if (state.processingState == ProcessingState.completed &&
+        !_isSegmentPlayerOpen) {
       if (_isLooping) {
         _player.seek(_loopStart);
         _player.play();
@@ -494,9 +501,8 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
     );
   }
 
-  void _openScreen(Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
-  }
+  Future<void> _openScreen(Widget screen) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(
@@ -552,27 +558,37 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
     _saveCurrentEntry();
   }
 
-  void _openSegment(LoopBookmark segment) {
-    _player.seek(segment.start);
-    _player.play();
+  void _selectSegment(LoopBookmark segment) {
     setState(() {
       _loopStart = segment.start;
       _loopEnd = segment.end;
       _selectedSegmentId = segment.id;
     });
+  }
+
+  Future<void> _openSegment(LoopBookmark segment) async {
+    _player.seek(segment.start);
+    _player.play();
+    _selectSegment(segment);
 
     final entry = _currentEntry!;
     // Next and previous stay in the kind of segments that the list shows.
     final segments = _filter.of(entry.segments);
-    _openScreen(
+    var last = segment;
+    _isSegmentPlayerOpen = true;
+    await _openScreen(
       SegmentPlayerScreen(
         player: _player,
         segments: segments,
         initialIndex: segments.indexOf(segment),
         trackName: entry.name,
+        onSegmentChanged: (segment) => last = segment,
         onSegmentsUpdated: _saveCurrentEntry,
       ),
     );
+    _isSegmentPlayerOpen = false;
+    // The one that was played last goes on, with its new start and end.
+    if (mounted) _selectSegment(last);
   }
 
   /// Goes back to all the segments when the last one of a kind is gone.
