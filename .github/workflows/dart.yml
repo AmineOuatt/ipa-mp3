@@ -56,13 +56,11 @@ jobs:
           release_name: "MP360 Release ${{ github.ref_type == 'tag' && github.ref_name || 'v4.0' }}"
           overwrite: true
           body: |
-            ### MP360 Release v4.6
-            - **Android Notification Player**: The player now shows in the notifications, with Prev, -5s, Play/Pause, +5s and Next.
-            - **Android Background Playback**: The audio keeps playing with the screen off, and the app no longer closes itself after a few minutes.
-            - **Remove to Stop**: Leaving the app keeps the audio playing; removing it from the recent apps stops it.
-            - **Smaller Download Message**: One small line that goes away after 2 seconds.
-            - **Battery Settings**: The button in the settings now asks Android to let the app run in the background.
-            - **Fixes**: Stop no longer freezes the app.
+            ### MP360 Release v4.7
+            - **Continue a Reciter Download**: Downloading a whole reciter again after stopping it continues in the same folder and gets only the missing suwar. No second folder is made.
+            - **One Folder for Each Reciter**: Double folders of the same reciter are put together at the next download.
+            - **Library Search**: The search shows the matching audios themselves, also those inside folders.
+            - **Fixes**: Downloading again keeps your audio names and saved segments; "Stop All" no longer damages the download list.
 
   build-android:
     name: 🤖 Android APK Build & Release
@@ -100,10 +98,8 @@ jobs:
           release_name: "MP360 Release ${{ github.ref_type == 'tag' && github.ref_name || 'v4.0' }}"
           overwrite: true
           body: |
-            ### MP360 Release v4.6
-            - **Android Notification Player**: The player now shows in the notifications, with Prev, -5s, Play/Pause, +5s and Next.
-            - **Android Background Playback**: The audio keeps playing with the screen off, and the app no longer closes itself after a few minutes.
-            - **Remove to Stop**: Leaving the app keeps the audio playing; removing it from the recent apps stops it.
-            - **Smaller Download Message**: One small line that goes away after 2 seconds.
-            - **Battery Settings**: The button in the settings now asks Android to let the app run in the background.
-            - **Fixes**: Stop no longer freezes the app.
+            ### MP360 Release v4.7
+            - **Continue a Reciter Download**: Downloading a whole reciter again after stopping it continues in the same folder and gets only the missing suwar. No second folder is made.
+            - **One Folder for Each Reciter**: Double folders of the same reciter are put together at the next download.
+            - **Library Search**: The search shows the matching audios themselves, also those inside folders.
+            - **Fixes**: Downloading again keeps your audio names and saved segments; "Stop All" no longer damages the download list.
