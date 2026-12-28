@@ -45,3 +45,16 @@ see phase 4.
 - **Speed on this PC:** 20 to 35 times faster than the audio.
 
 **For you to test:** a real phone recording and a YouTube recitation. None was tested here.
+
+## Phase 2. The Quran data
+
+All 8 tests pass (`test/quran_data_test.dart`):
+
+- Hafs has 6236 ayahs and Warsh has 6214. Both have 114 surahs, 604 pages and 240 rub'.
+- The pages, rub' and juz named in the plan start at the right ayah in both readings.
+- No text is empty, also after the harakat are removed.
+
+**For you to do:**
+
+- [ ] Compare 3 pages and 3 rub' of each reading with a printed mushaf.
+- [ ] Read the terms of use of the King Fahd texts before a release.
