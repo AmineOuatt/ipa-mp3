@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mp3/core/constants/app_colors.dart';
@@ -257,6 +258,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(isVisible(67, 4), isTrue);
     expect(firstText(tester), isNot(before));
+  });
+
+  testWidgets('the green ayah is really on the screen', (tester) async {
+    /// Where the green ayah is, from the top of the mushaf.
+    Rect greenPlace() {
+      final view = find.byType(MushafView);
+      final texts = find.descendant(of: view, matching: find.byType(RichText));
+      for (final element in texts.evaluate()) {
+        final paragraph = element.renderObject! as RenderParagraph;
+        var start = 0;
+        TextSelection? green;
+        paragraph.text.visitChildren((span) {
+          final length = span.toPlainText().length;
+          if (span.style?.backgroundColor == AppColors.ayah) {
+            green = TextSelection(
+              baseOffset: start,
+              extentOffset: start + length,
+            );
+          }
+          start += length;
+          return true;
+        });
+        if (green == null) continue;
+        final place = paragraph
+            .getBoxesForSelection(green!)
+            .map((box) => box.toRect())
+            .reduce((all, box) => all.expandToInclude(box));
+        return place.shift(
+          paragraph.localToGlobal(Offset.zero) - tester.getTopLeft(view),
+        );
+      }
+      fail('no green ayah');
+    }
+
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    final start = hafs.at(87, 16);
+    final current = await pump(tester, hafs, (start, hafs.at(88, 26)));
+    Future<void> check(int place) async {
+      current.value = place;
+      await tester.pumpAndSettle();
+      final green = greenPlace();
+      final reason = '${hafs.ayahs[place].surah}:${hafs.ayahs[place].number}';
+      expect(green.top, greaterThanOrEqualTo(-0.5), reason: reason);
+      expect(green.bottom, lessThanOrEqualTo(screen.height), reason: reason);
+    }
+
+    // Upwards one by one, from the start of the segment, then down again.
+    for (var place = start; place > hafs.at(85, 20); place--) {
+      await check(place);
+    }
+    for (var place = hafs.at(85, 21); place < hafs.at(89, 10); place++) {
+      await check(place);
+    }
+    // Jumps in both directions.
+    for (final (surah, number) in [
+      (87, 16),
+      (87, 2),
+      (88, 3),
+      (86, 9),
+      (2, 5),
+    ]) {
+      await check(hafs.at(surah, number));
+    }
   });
 
   // In the app
