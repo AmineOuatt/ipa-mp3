@@ -102,3 +102,24 @@ The code of the app was also run on the words that the model really heard in pha
 - More ayahs are found than in phase 1. The code of the plan was extended: it also finds the first
   and the last ayah when they are badly heard, and ayahs that the model writes as one word.
 - **Weak:** an ayah "hard to hear" has only an estimated time. It can be 1 to 5 seconds wrong.
+
+## Phase 5. Analysing a whole audio
+
+All 11 tests pass (`test/recitation_analyser_test.dart`): right times in every piece, an ayah cut
+between two pieces, cancel, errors, silence, very short audio, and no temporary file left.
+
+Then the whole analysis of the app was run with the **real model** on this PC. Only the
+conversion from MP3 was done before, because FFmpeg needs a phone.
+
+| Recording | Ayahs found | Wrong | Starts within 0.5 s | Ends within 0.5 s | Time needed |
+|---|---|---|---|---|---|
+| Bandar Balilah, 87 | 19 of 19 | 0 | 95% | 37% (1) | 7 s for 109 s |
+| Laayoun El Kouchi, 112 to 114 (Warsh) | 15 of 15 | 0 | 93% | 80% | 4 s for 58 s |
+| Islam Sobhi, 112 to 114 | 15 of 15 | 0 | 60% | 60% | 6 s for 96 s |
+| Benkirane, 108 (Warsh) | 3 of 3 | 0 | 100% | 100% | 2 s for 17 s |
+| Mustapha Gharbi, 87 (Warsh) | 19 of 19 | 0 | 100% | 95% | 5 s for 97 s |
+| Like a phone recording, 87 | 19 of 19 | 0 | 89% | 42% (1) | 5 s for 109 s |
+| Like a phone recording, 87 (Warsh) | 17 of 19 | 0 | 82% | 76% | 5 s for 97 s |
+
+1. The echo of the mosque goes on after the voice, so the ayah ends about half a second later
+   than the published time. Nothing is cut, and it never goes into the next ayah.
