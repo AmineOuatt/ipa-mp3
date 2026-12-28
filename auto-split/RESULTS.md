@@ -1,0 +1,47 @@
+# Results of the auto split
+
+What was tested, phase by phase, with the real numbers. Weak results are here too.
+What only you can test, on a real phone, is at the end of each phase.
+
+## Phase 1. The model on a PC
+
+**Decision: continue.** 13.9% of the words are wrong. The limit in the plan is 15%.
+
+There were no recordings, so 10 recitations were downloaded from mp3quran.net. Their
+reciters are not in the training data of the model. mp3quran.net also publishes the exact
+time of every ayah, and these times were used as the truth. Two more recordings were made
+from them, with echo, noise and a narrow sound, to be like a phone recording.
+
+| Recording | Reading | Length | Words wrong | Ayahs found | Wrong ayahs | Starts within 0.5 s |
+|---|---|---|---|---|---|---|
+| Raad Al Kurdi, Hizb 57 | Hafs | 27 min | 13.7% | 186 of 206 | 0 | 89% |
+| Omar Al-Qazabri, Hizb 57 | Warsh | 30 min | 5.0% | 207 of 209 | 0 | 95% |
+| Islam Sobhi, 112 to 114 | Hafs | 1.6 min | 31.0% (1) | 14 of 15 | 0 | 64% |
+| Laayoun El Kouchi, 112 to 114 | Warsh | 1 min | 13.8% | 13 of 15 | 0 | 92% |
+| Bandar Balilah, 87 | Hafs | 1.8 min | 12.5% | 18 of 19 | 0 | 100% |
+| Idrees Abkr, 55 | Hafs | 10 min | 13.4% | 72 of 78 | 0 | 95% |
+| Mohammad Rifat, 81 (2) | Hafs | 7.5 min | **96.2%** | **0 of 29** | **1** | - |
+| Rachid Belalia, 55 | Warsh | 8.6 min | 11.8% | 69 of 77 | 0 | 91% |
+| Benkirane, 108 | Warsh | 17 s | 20.0% (2 words of 10) | 3 of 3 | 0 | 100% |
+| Mustapha Gharbi, 87 | Warsh | 1.6 min | 19.4% | 19 of 19 | 0 | 94% |
+| Like a phone recording, 87 | Hafs | 1.8 min | **27.8%** | 15 of 19 | 0 | 93% |
+| Like a phone recording, 87 | Warsh | 1.6 min | **41.7%** | 13 of 19 | 0 | 84% |
+| **All** | | | **13.9%** | | | |
+
+1. He recites a part of 112 twice. The repeated words count as wrong.
+2. A very old recording. The model understands almost nothing of it.
+
+These ayahs were found by the Python code of the plan. The code of the app finds more:
+see phase 4.
+
+- **Warsh is not worse than Hafs.**
+- **Starts are precise:** most are 0.02 to 0.07 seconds from the truth.
+- **Ends are less precise:** the model stops 0.3 to 0.7 seconds before the voice does. Going
+  on until the voice is silent puts 90% of the ends within half a second. Phase 5 does this.
+- **Weak:** very old recordings do not work, and noisy phone recordings are much worse than
+  studio ones.
+- **Best way to cut:** pieces of 10 to 25 seconds. Shorter ones gave 14.7% and 16.8%.
+- **The large model (66 MB) is not better:** 14.0% to 14.4%. The app uses the small one, 19 MB.
+- **Speed on this PC:** 20 to 35 times faster than the audio.
+
+**For you to test:** a real phone recording and a YouTube recitation. None was tested here.
