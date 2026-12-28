@@ -137,7 +137,14 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
     final mushaf = _mushaf;
     if (mushaf == null || mushaf.reading != _reading) return;
     final index = widget.ayahs!.at(_reading, _position);
-    _currentAyah.value = index == null ? null : mushaf.placeOf(_ayahs[index]);
+    if (index == null) {
+      _currentAyah.value = null;
+      return;
+    }
+    // A player that goes to the start of the segment can stop a little before
+    // it, at the end of another ayah.
+    final (first, last) = _placesOf(_segment, mushaf);
+    _currentAyah.value = mushaf.placeOf(_ayahs[index]).clamp(first, last);
   }
 
   /// The first and the last ayah of the segment. A segment of the user may

@@ -299,6 +299,12 @@ void main() {
     expect(find.text('rub 226'), findsOneWidget);
     expect(firstText(app.tester), 'سورة القلم');
 
+    // A real player can stop a little before the segment.
+    app.player.moveTo(rub226 - const Duration(milliseconds: 1));
+    await app.settle();
+    expect(firstText(app.tester), 'سورة القلم');
+    expect(greenTexts(app.tester).single, startsWith(hafs.textOf(68, 1)));
+
     // Next opens the beginning of the other segment.
     await app.tap(find.byIcon(Icons.skip_next));
     expect(find.text('rub 227'), findsOneWidget);
