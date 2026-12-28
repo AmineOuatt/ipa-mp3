@@ -87,16 +87,15 @@ class AudioLibrary {
     return group.isEmpty ? audios : group;
   }
 
-  /// The audios of a group, or those without one, whose name has [query].
-  List<SavedAudioEntry> audiosIn(String? groupId, {String query = ''}) =>
-      audios
-          .where(
-            (audio) =>
-                audio.groupId == groupId &&
-                audio.name.toLowerCase().contains(query.toLowerCase()),
-          )
-          .toList()
+  /// The audios of a group, or those without one.
+  List<SavedAudioEntry> audiosIn(String? groupId) =>
+      audios.where((audio) => audio.groupId == groupId).toList()
         ..sort((a, b) => a.sortIndex.compareTo(b.sortIndex));
+
+  /// The audios whose name has [query], in all the groups.
+  List<SavedAudioEntry> search(String query) => audios
+      .where((audio) => audio.name.toLowerCase().contains(query.toLowerCase()))
+      .toList();
 
   void replace(SavedAudioEntry old, SavedAudioEntry updated) {
     audios[audios.indexOf(old)] = updated;

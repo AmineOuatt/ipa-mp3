@@ -164,23 +164,53 @@ class _LibraryPanelState extends State<LibraryPanel> {
     );
   }
 
-  /// The audios without a group come first, then the groups.
   Widget _buildList(ScrollController scrollController) {
+    final query = _searchQuery.trim();
+    return query.isEmpty
+        ? _buildLibrary(scrollController)
+        : _buildResults(scrollController, widget.library.search(query));
+  }
+
+  /// The audios that were found, without the groups they are in.
+  Widget _buildResults(
+    ScrollController scrollController,
+    List<SavedAudioEntry> audios,
+  ) {
+    return ListView.builder(
+      controller: scrollController,
+      padding: const EdgeInsets.only(bottom: 120),
+      itemCount: audios.isEmpty ? 1 : audios.length,
+      itemBuilder: (context, index) => audios.isEmpty
+          ? const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'No audios found',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.grey),
+              ),
+            )
+          : _buildAudio(audios[index]),
+    );
+  }
+
+  /// The audios without a group come first, then the groups.
+  Widget _buildLibrary(ScrollController scrollController) {
     final groups = widget.library.groups;
-    final firstGroup = widget.library.audiosIn(null).isEmpty ? 0 : 1;
+    final ungrouped = widget.library.audiosIn(null);
+    final firstGroup = ungrouped.isEmpty ? 0 : 1;
 
     return ListView.builder(
       controller: scrollController,
       padding: const EdgeInsets.only(bottom: 120),
       itemCount: groups.length + firstGroup,
       itemBuilder: (context, index) => index < firstGroup
-          ? Column(children: _buildAudios(null))
+          ? Column(children: ungrouped.map(_buildAudio).toList())
           : _buildGroup(groups[index - firstGroup]),
     );
   }
 
   Widget _buildGroup(AudioGroup group) {
-    final audios = _buildAudios(group.id);
+    final audios = widget.library.audiosIn(group.id);
     return Column(
       children: [
         GroupTile(
@@ -191,22 +221,21 @@ class _LibraryPanelState extends State<LibraryPanel> {
           onRename: () => widget.onRenameGroup(group),
           onDelete: () => widget.onDeleteGroup(group),
         ),
-        if (group.isExpanded) ...audios,
+        if (group.isExpanded)
+          for (final audio in audios) _buildAudio(audio, isInGroup: true),
       ],
     );
   }
 
-  List<Widget> _buildAudios(String? groupId) {
-    return [
-      for (final audio in widget.library.audiosIn(groupId, query: _searchQuery))
-        AudioTile(
-          audio: audio,
-          onTap: () => widget.onSelectAudio(audio),
-          onOpenSource: () => widget.onOpenAudioSource(audio),
-          onMove: () => widget.onMoveAudio(audio),
-          onRename: () => widget.onRenameAudio(audio),
-          onDelete: () => widget.onDeleteAudio(audio),
-        ),
-    ];
+  Widget _buildAudio(SavedAudioEntry audio, {bool isInGroup = false}) {
+    return AudioTile(
+      audio: audio,
+      isInGroup: isInGroup,
+      onTap: () => widget.onSelectAudio(audio),
+      onOpenSource: () => widget.onOpenAudioSource(audio),
+      onMove: () => widget.onMoveAudio(audio),
+      onRename: () => widget.onRenameAudio(audio),
+      onDelete: () => widget.onDeleteAudio(audio),
+    );
   }
 }

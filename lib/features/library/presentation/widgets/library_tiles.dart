@@ -8,6 +8,7 @@ import '../../../../models/models.dart';
 /// An audio in the library. It is smaller inside a group.
 class AudioTile extends StatelessWidget {
   final SavedAudioEntry audio;
+  final bool isInGroup;
   final VoidCallback onTap;
   final VoidCallback onOpenSource;
   final VoidCallback onMove;
@@ -17,6 +18,7 @@ class AudioTile extends StatelessWidget {
   const AudioTile({
     super.key,
     required this.audio,
+    required this.isInGroup,
     required this.onTap,
     required this.onOpenSource,
     required this.onMove,
@@ -35,7 +37,6 @@ class AudioTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isInGroup = audio.groupId != null;
     final (iconData, iconColor) = switch (audio) {
       _ when audio.isOnline => (Icons.cloud_upload, AppColors.primary),
       _ when _isDownloaded => (Icons.download_done, AppColors.primary),
