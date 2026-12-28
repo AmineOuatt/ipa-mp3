@@ -26,6 +26,12 @@ android {
         versionName = flutter.versionName
     }
 
+    packaging {
+        // Compresses the libraries of the speech model and of FFmpeg, so that
+        // the APK is about half the size.
+        jniLibs.useLegacyPackaging = true
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

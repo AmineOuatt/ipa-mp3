@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/mp360-upgrade
+      - feature/auto-split # Only builds, nothing is published
     tags:
       - 'v*'
   workflow_dispatch:
@@ -47,6 +48,7 @@ jobs:
           path: build/ios/iphoneos/FlutterIpaExport.ipa
 
       - name: Upload IPA to GitHub Release
+        if: github.ref_name != 'feature/auto-split'
         uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
@@ -89,6 +91,7 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload APK to GitHub Release
+        if: github.ref_name != 'feature/auto-split'
         uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
