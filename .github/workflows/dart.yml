@@ -56,13 +56,13 @@ jobs:
           release_name: "MP360 Release ${{ github.ref_type == 'tag' && github.ref_name || 'v4.0' }}"
           overwrite: true
           body: |
-            ### MP360 Release v4.5
-            - **Custom Audio Widget & Home Screen Widget**: Removed Stop button while keeping balanced controls (Prev, -5s, Play/Pause, +5s, Next).
-            - **Playlist Order Preservation**: Saved zero-padded index prefixes (`001 - Title`), metadata tracking (`.playlist.json`), and index-sorted library folder queue.
-            - **Download Queue Sheet & Context Navigation**: Fixed "View Queue" button across all screens; added reactive global bottom sheet.
-            - **Stop, Resume & Remove Controls**: "Stop all" / per-item Stop halts network transfers immediately, keeps partial `.part` files, and supports HTTP range resuming.
-            - **Interrupted Playlist Resume**: Reuses folders by `playlistId`, skips completed tracks with valid file size, and shows summary messages (`X downloaded, Y remaining`).
-            - **Dynamic Draggable Library Panel**: Snapping states (0.35 collapsed, 0.72 default, 1.0 fullscreen), drag handle tap-to-toggle, integrated list scrolling, bottom padding, and Android back button handling.
+            ### MP360 Release v4.6
+            - **Android Notification Player**: The player now shows in the notifications, with Prev, -5s, Play/Pause, +5s and Next.
+            - **Android Background Playback**: The audio keeps playing with the screen off, and the app no longer closes itself after a few minutes.
+            - **Remove to Stop**: Leaving the app keeps the audio playing; removing it from the recent apps stops it.
+            - **Smaller Download Message**: One small line that goes away after 2 seconds.
+            - **Battery Settings**: The button in the settings now asks Android to let the app run in the background.
+            - **Fixes**: Stop no longer freezes the app.
 
   build-android:
     name: 🤖 Android APK Build & Release
@@ -100,10 +100,10 @@ jobs:
           release_name: "MP360 Release ${{ github.ref_type == 'tag' && github.ref_name || 'v4.0' }}"
           overwrite: true
           body: |
-            ### MP360 Release v4.5
-            - **Custom Audio Widget & Home Screen Widget**: Removed Stop button while keeping balanced controls (Prev, -5s, Play/Pause, +5s, Next).
-            - **Playlist Order Preservation**: Saved zero-padded index prefixes (`001 - Title`), metadata tracking (`.playlist.json`), and index-sorted library folder queue.
-            - **Download Queue Sheet & Context Navigation**: Fixed "View Queue" button across all screens; added reactive global bottom sheet.
-            - **Stop, Resume & Remove Controls**: "Stop all" / per-item Stop halts network transfers immediately, keeps partial `.part` files, and supports HTTP range resuming.
-            - **Interrupted Playlist Resume**: Reuses folders by `playlistId`, skips completed tracks with valid file size, and shows summary messages (`X downloaded, Y remaining`).
-            - **Dynamic Draggable Library Panel**: Snapping states (0.35 collapsed, 0.72 default, 1.0 fullscreen), drag handle tap-to-toggle, integrated list scrolling, bottom padding, and Android back button handling.
+            ### MP360 Release v4.6
+            - **Android Notification Player**: The player now shows in the notifications, with Prev, -5s, Play/Pause, +5s and Next.
+            - **Android Background Playback**: The audio keeps playing with the screen off, and the app no longer closes itself after a few minutes.
+            - **Remove to Stop**: Leaving the app keeps the audio playing; removing it from the recent apps stops it.
+            - **Smaller Download Message**: One small line that goes away after 2 seconds.
+            - **Battery Settings**: The button in the settings now asks Android to let the app run in the background.
+            - **Fixes**: Stop no longer freezes the app.
