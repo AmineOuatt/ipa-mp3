@@ -58,11 +58,13 @@ jobs:
           release_name: "MP360 Release ${{ github.ref_type == 'tag' && github.ref_name || 'v4.0' }}"
           overwrite: true
           body: |
-            ### MP360 Release v4.7
-            - **Continue a Reciter Download**: Downloading a whole reciter again after stopping it continues in the same folder and gets only the missing suwar. No second folder is made.
-            - **One Folder for Each Reciter**: Double folders of the same reciter are put together at the next download.
-            - **Library Search**: The search shows the matching audios themselves, also those inside folders.
-            - **Fixes**: Downloading again keeps your audio names and saved segments; "Stop All" no longer damages the download list.
+            ### MP360 Release v4.8
+            - **Auto Split**: The new Split button listens to a recitation, finds its ayahs and makes a segment for each page, rub', nisf, hizb or juz, in Hafs or in Warsh. It works on the phone, without internet.
+            - **Filter**: The list of segments can show one kind only.
+            - **Mushaf**: In the segment player, the book icon at the top shows the mushaf. It opens at the segment, and the ayah that is recited is green.
+            - **Fix**: Next in the segment player no longer jumps back to the old segment.
+            - **Good to know**: Auto Split was tested with studio recordings on a PC. Very old recordings are not recognised, and noisy ones are less precise. Check the segments before you save them. The iPhone app needs iOS 15 or later.
+            - **Update**: Android may refuse to install this version over an older one. Uninstalling the old one first deletes its library and segments.
 
   build-android:
     name: 🤖 Android APK Build & Release
@@ -101,8 +103,10 @@ jobs:
           release_name: "MP360 Release ${{ github.ref_type == 'tag' && github.ref_name || 'v4.0' }}"
           overwrite: true
           body: |
-            ### MP360 Release v4.7
-            - **Continue a Reciter Download**: Downloading a whole reciter again after stopping it continues in the same folder and gets only the missing suwar. No second folder is made.
-            - **One Folder for Each Reciter**: Double folders of the same reciter are put together at the next download.
-            - **Library Search**: The search shows the matching audios themselves, also those inside folders.
-            - **Fixes**: Downloading again keeps your audio names and saved segments; "Stop All" no longer damages the download list.
+            ### MP360 Release v4.8
+            - **Auto Split**: The new Split button listens to a recitation, finds its ayahs and makes a segment for each page, rub', nisf, hizb or juz, in Hafs or in Warsh. It works on the phone, without internet.
+            - **Filter**: The list of segments can show one kind only.
+            - **Mushaf**: In the segment player, the book icon at the top shows the mushaf. It opens at the segment, and the ayah that is recited is green.
+            - **Fix**: Next in the segment player no longer jumps back to the old segment.
+            - **Good to know**: Auto Split was tested with studio recordings on a PC. Very old recordings are not recognised, and noisy ones are less precise. Check the segments before you save them. The iPhone app needs iOS 15 or later.
+            - **Update**: Android may refuse to install this version over an older one. Uninstalling the old one first deletes its library and segments.
