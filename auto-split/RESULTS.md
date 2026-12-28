@@ -123,3 +123,15 @@ conversion from MP3 was done before, because FFmpeg needs a phone.
 
 1. The echo of the mosque goes on after the voice, so the ayah ends about half a second later
    than the published time. Nothing is cut, and it never goes into the next ayah.
+
+## Phase 6. The segments
+
+All 16 tests pass (`test/auto_segments_test.dart`):
+
+- Hizb 57 gives 10 pages, 4 rub', 2 nisf, 1 hizb and 1 juz, with the right limits in both readings.
+- Juz 30 gives 1 juz and 2 hizb. Hizb 58 and 59 together give 2 juz.
+- Your own segments never change. Splitting again replaces only the same kind.
+- Everything is still there after closing the app, and an old library still opens.
+
+Added to the plan: a reciter who goes back a few ayahs to repeat them does not make the same
+page twice.

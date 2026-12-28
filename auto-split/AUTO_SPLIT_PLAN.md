@@ -58,7 +58,7 @@ flowchart LR
 | **Owner approves the speed on a phone** | | The owner asked to go on. Still to test on a phone |
 | 4. Find the ayahs | `lib/services/`, `test/` | Done |
 | 5. Analyse a whole audio | `lib/services/`, `test/` | Done. Still to test on a real phone |
-| 6. Make the segments | `lib/services/`, `test/` | To do |
+| 6. Make the segments | `lib/services/`, `test/` | Done |
 | 7. Button, sheets and filters | `lib/features/`, `lib/core/l10n/` | To do |
 | 8. Test on real phones, then release | The owner's phones | To do |
 | 9. The mushaf in the segment player | `assets/fonts/`, `lib/features/player/` | To do |

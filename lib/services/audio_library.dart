@@ -97,6 +97,19 @@ class AudioLibrary {
       .where((audio) => audio.name.toLowerCase().contains(query.toLowerCase()))
       .toList();
 
+  /// Changes the audio at [path] and saves. Returns false if it is not in the
+  /// library any more.
+  Future<bool> update(
+    String path,
+    void Function(SavedAudioEntry audio) change,
+  ) async {
+    final audio = find(path);
+    if (audio == null) return false;
+    change(audio);
+    await save();
+    return true;
+  }
+
   void replace(SavedAudioEntry old, SavedAudioEntry updated) {
     audios[audios.indexOf(old)] = updated;
   }

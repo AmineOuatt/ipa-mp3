@@ -437,6 +437,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
         name: audio.name,
         segments: online.segments,
         groupId: online.groupId,
+        ayahs: online.ayahs,
       );
       updated
         ..updateSource(online)

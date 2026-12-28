@@ -1,5 +1,6 @@
 import '../core/utils/audio_path.dart';
 import '../core/utils/file_names.dart';
+import 'audio_ayahs.dart';
 import 'loop_bookmark.dart';
 
 class SavedAudioEntry {
@@ -12,6 +13,9 @@ class SavedAudioEntry {
   String? sourceSurahId;
   int? playlistIndex;
 
+  /// The ayahs of this audio, if it was split.
+  AudioAyahs? ayahs;
+
   SavedAudioEntry({
     required this.path,
     required this.name,
@@ -21,6 +25,7 @@ class SavedAudioEntry {
     this.sourceSurahName,
     this.sourceSurahId,
     this.playlistIndex,
+    this.ayahs,
   }) : segments = segments ?? [];
 
   bool get isOnline => isOnlinePath(path);
@@ -55,6 +60,7 @@ class SavedAudioEntry {
     'sourceSurahName': sourceSurahName,
     'sourceSurahId': sourceSurahId,
     'playlistIndex': playlistIndex,
+    if (ayahs != null) 'ayahs': ayahs!.toJson(),
   };
 
   factory SavedAudioEntry.fromJson(Map<String, dynamic> json) =>
@@ -71,6 +77,7 @@ class SavedAudioEntry {
         playlistIndex: json['playlistIndex'] is int
             ? json['playlistIndex']
             : null,
+        ayahs: AudioAyahs.fromJson(json['ayahs']),
       );
 
   @override
