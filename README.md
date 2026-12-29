@@ -11,8 +11,8 @@ This is a Flutter-based mobile application designed to help users (such as music
    - Auto-looping functionality built on top of `just_audio` by listening to position streams and seeking back to the start when the end margin is reached.
 4. **Segment Bookmarking**: Users can name and save their currently selected loop range as a segment. 
 5. **Audio Library Manager**: Saves metadata (file paths, names, and associated segments) into local storage device data using JSON within `shared_preferences`.
-6. **Auto Split**: The Split button listens to a recitation and finds its ayahs, on the phone and without internet. It then makes a segment for each page, rub', nisf, hizb or juz, in Hafs or in Warsh.
-7. **Dedicated Segment Player**: Tapping on a saved segment opens a modern, "Spotify-style" player screen (`SegmentPlayerScreen`) focused solely on playing that specific loop, featuring play/pause, skip controls, and loop toggles. A switch replaces the cover with the **mushaf**, which opens at the first ayah of the segment and follows the recitation.
+6. **Auto Split**: The Split button listens to a recitation and finds its ayahs, on the phone and without internet. It then makes a segment for each page, rub', nisf, hizb or juz, in Hafs or in Warsh. An online audio must be downloaded first: the button **Download now** does it, there and in the library, and the online audio becomes the downloaded one.
+7. **Dedicated Segment Player**: Tapping on a saved segment opens a modern, "Spotify-style" player screen (`SegmentPlayerScreen`) focused solely on playing that specific loop, featuring play/pause, skip controls, and loop toggles. A switch replaces the cover with the **mushaf**, which opens at the first ayah of the segment and follows the recitation. The book next to the play buttons of the main screen opens the mushaf of the whole audio.
 
 ## Tech Stack & Dependencies
 * **Framework**: Flutter / Dart
@@ -52,10 +52,10 @@ assets/
 ### Services
 * **`AppAudioHandler`**: Connects the player to the media notification, the lock screen and the home widget.
 * **`AudioLibrary`**: Loads, saves and changes the audios and their groups.
-* **`DownloadService`**: Runs the download queue, two at a time, and notes the state of each folder in its `.playlist.json`.
+* **`DownloadService`**: Runs the download queue, two at a time, and notes the state of each folder in its `.playlist.json`. `AudioLibrary.addDownloaded` then turns the online audio into the downloaded one.
 * **`YoutubeService`**: Finds videos, playlists and the streams that can be downloaded.
 * **`RecitationAnalyser`**: Finds the ayahs of an audio. It converts it (`AudioConverter`), cuts it at the pauses (`Loudness`), writes what is said (`RecitationModel`) and looks for it in the Quran (`AyahMatcher`). `auto_segments.dart` then makes the segments. The tests and their results are in `auto-split/RESULTS.md`.
-* **`Mushaf`**: The pages of the Quran in one reading. `MushafView` shows them, and only builds the pages near the screen.
+* **`Mushaf`**: The pages of the Quran in one reading. `MushafView` shows them, and only builds the pages near the screen. `RecitedMushaf` makes it follow the player, for a segment and for the whole audio.
 
 ### Main UI Components
 1. **`AudioLooperScreen` (Main Entry)**:
@@ -65,11 +65,13 @@ assets/
 2. **`SegmentPlayerScreen`**: 
    - A dedicated "Now Playing" page styled dynamically from design files (e.g., `test.pen`).
    - Plays the isolated segment with a clean visual hierarchy, including an Album Art placeholder, track progress, and loop playback rules.
-3. **`WaveformPainter`**:
+3. **`AudioMushafScreen`**:
+   - The mushaf of the whole audio, with the play buttons of the main screen.
+4. **`WaveformPainter`**:
    - A custom painter that reads double values (0.0 to 1.0) and draws vertical bars, highlighting the bars that fall inside the loop.
-4. **`QuranBrowserMode` and `SurahSelectionScreen`**:
+5. **`QuranBrowserMode` and `SurahSelectionScreen`**:
    - The reciters of mp3quran.net and their suwar, which can be heard, used online or downloaded.
-5. **`YoutubeDownloadScreen`**:
+6. **`YoutubeDownloadScreen`**:
    - Finds a video or playlist from its link, and shows the download queue.
 
 ## Data Flow

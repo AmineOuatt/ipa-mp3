@@ -5,10 +5,10 @@ tests pass.
 
 | Step | Status |
 |---|---|
-| 1. An online audio becomes the downloaded one | To do |
-| 2. The button "Download now" | To do |
-| 3. The mushaf of the whole audio | To do |
-| 4. All tests, then release v4.9 | To do |
+| 1. An online audio becomes the downloaded one | Done |
+| 2. The button "Download now" | Done |
+| 3. The mushaf of the whole audio | Done |
+| 4. All tests, then release v4.9 | Done, see the end of `RESULTS.md` |
 
 ## What the owner wants
 

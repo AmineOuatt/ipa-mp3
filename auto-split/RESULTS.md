@@ -265,3 +265,28 @@ was no iPhone or Mac to test it.
 **Before the next release: a permanent signing key.** GitHub signs every release with a new key,
 so Android refuses to update the app. It must be uninstalled first, and that deletes the
 library and the segments.
+
+## v4.9: Download now, and the mushaf of the whole audio
+
+All 169 tests pass, 20 of them new. They download from a small server on the PC and use a simulated
+player: stopped and continued downloads, no internet, two recitations of one reciter, both already
+in the library, jumps in the mushaf, the next audio, Arabic and small phones.
+
+The app itself, on an Android 17 emulator with internet, with suwar of Maher Al Muaiqly:
+
+| Test | Result |
+|---|---|
+| Split on Al-A'la, used online | The message has the button Download now |
+| Download now, while it plays | Downloaded in a few seconds. In the library once, without the button |
+| Split of the downloaded surah, in airplane mode | 19 of 19 ayahs, 2 pages |
+| The book on the main screen, before the split | Grey, and a tap says what to do |
+| The book after the split, while it plays | Opens at the ayah that is recited, and the audio goes on |
+| 45 seconds of playing, and a jump to 1:56 | The green ayah follows, and stays on the screen |
+| Download now in the library, in airplane mode | Fails, and the button can be pressed again |
+| The same button with internet | Downloaded, and the button disappears |
+| Memory used by the app | 164 MB |
+
+**Also seen, not from this version:** the notification plugin writes an error in the log of Android
+when a notification is closed ("Missing type parameter"). Nothing stopped working because of it.
+
+**For you to test on your phone:** a long surah with slow internet, and the mushaf of a 1-hour audio.
