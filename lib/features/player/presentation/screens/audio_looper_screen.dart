@@ -10,6 +10,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/audio_constants.dart';
+import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/utils/audio_path.dart';
 import '../../../../core/utils/duration_formatter.dart';
 import '../../../../core/utils/platform.dart';
@@ -25,6 +26,7 @@ import '../../../auto_split/presentation/split_audio.dart';
 import '../../../auto_split/presentation/widgets/analysis_card.dart';
 import '../../../auto_split/presentation/widgets/split_button.dart';
 import '../../../downloads/presentation/screens/youtube_download_screen.dart';
+import '../../../downloads/presentation/widgets/download_message.dart';
 import '../../../library/presentation/widgets/group_dialogs.dart';
 import '../../../library/presentation/widgets/library_panel.dart';
 import '../../../quran/presentation/screens/quran_browser_screen.dart';
@@ -412,6 +414,28 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
     }
   }
 
+  /// Downloads an audio that is played from the internet.
+  Future<void> _downloadAudio(SavedAudioEntry audio) async {
+    HapticFeedback.mediumImpact();
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final service = DownloadService.instance;
+
+    final task = await service.downloadOnlineAudio(audio);
+    showDownloadMessage(
+      messenger,
+      l10n.downloadStarted(audio.name),
+      navigator: navigator,
+    );
+    await service.whenFinished(task);
+    if (task.isFailed) {
+      showDownloadMessage(messenger, l10n.downloadFailed);
+    } else if (task.isCompleted && identical(audio, _currentEntry)) {
+      showDownloadMessage(messenger, l10n.downloadReady);
+    }
+  }
+
   void _onAudioDownloaded(SavedAudioEntry audio, String? url) {
     if (!mounted) return;
     final entry = _currentEntry;
@@ -650,6 +674,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
       library: _library,
       controller: _autoSplit,
       openAudio: () => _currentEntry,
+      download: () => _downloadAudio(audio),
     );
     // The user may have opened another audio meanwhile.
     if (kinds == null || !mounted || _currentEntry != audio) return;
@@ -767,6 +792,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
             Navigator.pop(context);
             _openAudio(audio);
           },
+          onDownloadAudio: _downloadAudio,
           onOpenAudioSource: _openAudioSource,
           onMoveAudio: _moveAudio,
           onRenameAudio: _renameAudio,

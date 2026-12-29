@@ -698,6 +698,42 @@ abstract class AppLocalizations {
   /// **'This audio plays from the internet. Download it first, then split it.'**
   String get splitOnline;
 
+  /// No description provided for @downloadNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Download now'**
+  String get downloadNow;
+
+  /// No description provided for @downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get downloading;
+
+  /// No description provided for @downloadStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading: {name}'**
+  String downloadStarted(String name);
+
+  /// No description provided for @stillDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'This audio is still downloading'**
+  String get stillDownloading;
+
+  /// No description provided for @downloadReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded. You can split it now.'**
+  String get downloadReady;
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download. Check your internet.'**
+  String get downloadFailed;
+
   /// No description provided for @splitNotRecognised.
   ///
   /// In en, this message translates to:

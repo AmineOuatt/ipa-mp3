@@ -338,6 +338,7 @@ void main() {
       await open(app, 'Online');
       await app.tap(find.byType(SplitButton));
       expect(find.textContaining('Download it first'), findsOneWidget);
+      await app.tap(find.text('Cancel'));
       await app.tester.pump(const Duration(seconds: 5));
       await app.settle();
 

@@ -65,7 +65,7 @@ class FakePlayer extends AudioPlayerPlatform {
     final message =
         request.audioSourceMessage as ConcatenatingAudioSourceMessage;
     source = (message.children.single as UriAudioSourceMessage).uri;
-    moveTo(Duration.zero);
+    moveTo(request.initialPosition ?? Duration.zero);
     return LoadResponse(duration: audioLength);
   }
 

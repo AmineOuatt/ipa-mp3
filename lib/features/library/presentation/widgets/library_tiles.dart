@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../models/models.dart';
+import 'download_button.dart';
 
 /// An audio in the library. It is smaller inside a group.
 class AudioTile extends StatelessWidget {
   final SavedAudioEntry audio;
   final bool isInGroup;
   final VoidCallback onTap;
+  final VoidCallback onDownload;
   final VoidCallback onOpenSource;
   final VoidCallback onMove;
   final VoidCallback onRename;
@@ -20,6 +22,7 @@ class AudioTile extends StatelessWidget {
     required this.audio,
     required this.isInGroup,
     required this.onTap,
+    required this.onDownload,
     required this.onOpenSource,
     required this.onMove,
     required this.onRename,
@@ -61,12 +64,19 @@ class AudioTile extends StatelessWidget {
           '${audio.segments.length} segments',
           style: const TextStyle(color: Colors.grey),
         ),
-        trailing: _ActionMenu({
-          'Open source (Imam/Surah)': onOpenSource,
-          'Move to group': onMove,
-          'Rename': onRename,
-          'Delete': onDelete,
-        }),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (audio.isOnline)
+              DownloadButton(audio: audio, onDownload: onDownload),
+            _ActionMenu({
+              'Open source (Imam/Surah)': onOpenSource,
+              'Move to group': onMove,
+              'Rename': onRename,
+              'Delete': onDelete,
+            }),
+          ],
+        ),
         onTap: onTap,
       ),
     );

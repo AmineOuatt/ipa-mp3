@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../models/models.dart';
 import '../../../../services/audio_library.dart';
+import '../../../../services/download_service.dart';
 import '../../../../shared/widgets/search_box.dart';
 import 'library_tiles.dart';
 
@@ -10,6 +13,7 @@ import 'library_tiles.dart';
 class LibraryPanel extends StatefulWidget {
   final AudioLibrary library;
   final ValueChanged<SavedAudioEntry> onSelectAudio;
+  final ValueChanged<SavedAudioEntry> onDownloadAudio;
   final ValueChanged<SavedAudioEntry> onOpenAudioSource;
   final ValueChanged<SavedAudioEntry> onMoveAudio;
   final ValueChanged<SavedAudioEntry> onRenameAudio;
@@ -24,6 +28,7 @@ class LibraryPanel extends StatefulWidget {
     super.key,
     required this.library,
     required this.onSelectAudio,
+    required this.onDownloadAudio,
     required this.onOpenAudioSource,
     required this.onMoveAudio,
     required this.onRenameAudio,
@@ -46,11 +51,28 @@ class _LibraryPanelState extends State<LibraryPanel> {
       DraggableScrollableController();
   String _searchQuery = '';
 
+  late int _downloadedCount = _countDownloaded(DownloadService.instance.tasks);
+  late final StreamSubscription<List<DownloadTask>> _downloads;
+
   bool get _isFullScreen =>
       _sheetController.isAttached && _sheetController.size > 0.8;
 
+  static int _countDownloaded(List<DownloadTask> tasks) =>
+      tasks.where((task) => task.isCompleted).length;
+
+  @override
+  void initState() {
+    super.initState();
+    // The library changes when a download is done.
+    _downloads = DownloadService.instance.tasksStream.listen((tasks) {
+      final count = _countDownloaded(tasks);
+      if (count != _downloadedCount) setState(() => _downloadedCount = count);
+    });
+  }
+
   @override
   void dispose() {
+    _downloads.cancel();
     _sheetController.dispose();
     super.dispose();
   }
@@ -232,6 +254,7 @@ class _LibraryPanelState extends State<LibraryPanel> {
       audio: audio,
       isInGroup: isInGroup,
       onTap: () => widget.onSelectAudio(audio),
+      onDownload: () => widget.onDownloadAudio(audio),
       onOpenSource: () => widget.onOpenAudioSource(audio),
       onMove: () => widget.onMoveAudio(audio),
       onRename: () => widget.onRenameAudio(audio),

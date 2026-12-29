@@ -368,6 +368,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'This audio plays from the internet. Download it first, then split it.';
 
   @override
+  String get downloadNow => 'Download now';
+
+  @override
+  String get downloading => 'Downloading';
+
+  @override
+  String downloadStarted(String name) {
+    return 'Downloading: $name';
+  }
+
+  @override
+  String get stillDownloading => 'This audio is still downloading';
+
+  @override
+  String get downloadReady => 'Downloaded. You can split it now.';
+
+  @override
+  String get downloadFailed => 'Could not download. Check your internet.';
+
+  @override
   String get splitNotRecognised =>
       'No ayahs were recognised in this audio. The sound may not be clear enough.';
 

@@ -628,6 +628,7 @@ class DownloadService {
       task.error = e.toString().replaceFirst('Exception: ', '');
       await running.discard();
     } finally {
+      running.client?.close();
       if (_running[task.id] == running) _running.remove(task.id);
       _notify();
       _processQueue();
@@ -670,7 +671,6 @@ class DownloadService {
 
     final sameFile = await _findSameFile(task);
     if (sameFile != null) {
-      client.close();
       if (await part.exists()) await part.delete();
       if (!task.isStopped) _complete(task, sameFile);
       return;

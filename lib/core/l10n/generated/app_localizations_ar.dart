@@ -410,6 +410,26 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا التسجيل يعمل من الإنترنت. قم بتنزيله أولا ثم قسمه.';
 
   @override
+  String get downloadNow => 'تنزيل الآن';
+
+  @override
+  String get downloading => 'جار التنزيل';
+
+  @override
+  String downloadStarted(String name) {
+    return 'جار تنزيل: $name';
+  }
+
+  @override
+  String get stillDownloading => 'ما زال تنزيل هذا التسجيل جاريا';
+
+  @override
+  String get downloadReady => 'تم التنزيل. يمكنك تقسيمه الآن.';
+
+  @override
+  String get downloadFailed => 'تعذر التنزيل. تحقق من اتصالك بالإنترنت.';
+
+  @override
   String get splitNotRecognised =>
       'لم يتم التعرف على آيات في هذا التسجيل. قد لا يكون الصوت واضحا.';
 
