@@ -43,7 +43,9 @@ flutter:
     - assets/models/
     - assets/quran/
 
-  # Fonts of the King Fahd Complex. Their licence does not allow changes.
+  # Fonts of the King Fahd Complex. Their licence does not allow changes. The
+  # one for Warsh is its Qaloon font: it has all the signs of Warsh, and puts the
+  # dots of the letters fa, qaf and nun as in Hafs.
   fonts:
     - family: UthmanicHafs
       fonts:

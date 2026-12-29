@@ -23,7 +23,7 @@ This is a Flutter-based mobile application designed to help users (such as music
 * **Online Audio**: `http` (the mp3quran.net API and direct downloads), `youtube_explode_dart` (YouTube videos and playlists)
 * **Speech Recognition**: `sherpa_onnx` with the model `Abdou/quran-asr-tiny` (MIT, trained on Hafs and Warsh)
 * **Audio Conversion**: `ffmpeg_kit_flutter_new_min` (LGPL 3.0)
-* **Theming**: `google_fonts` (the Plus Jakarta Sans font), and the Uthmanic Hafs and Warsh fonts of the King Fahd Complex for the mushaf. Their files must not be changed
+* **Theming**: `google_fonts` (the Plus Jakarta Sans font), and the Uthmanic Hafs and Qaloon fonts of the King Fahd Complex for the mushaf in Hafs and in Warsh. Their files must not be changed
 
 ## Architecture & Core Models
 The code is split by feature. Screens hold the state, and small widgets draw it.
