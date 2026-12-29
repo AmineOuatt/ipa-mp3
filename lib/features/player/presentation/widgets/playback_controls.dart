@@ -69,6 +69,9 @@ class PlayButtons extends StatelessWidget {
   final VoidCallback onForward;
   final VoidCallback onNext;
 
+  /// Shown at the end of the row, if any.
+  final Widget? lastButton;
+
   const PlayButtons({
     super.key,
     required this.isPlaying,
@@ -77,13 +80,17 @@ class PlayButtons extends StatelessWidget {
     required this.onTogglePlaying,
     required this.onForward,
     required this.onNext,
+    this.lastButton,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final row = Row(
       mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
+        // Keeps the play button in the middle.
+        if (lastButton != null) const SizedBox(width: 48),
         _buildButton(
           'Previous Audio',
           Icons.skip_previous_rounded,
@@ -109,8 +116,11 @@ class PlayButtons extends StatelessWidget {
         ),
         _buildButton('Pass +5s', Icons.forward_5_rounded, 26, onForward),
         _buildButton('Next Audio', Icons.skip_next_rounded, 28, onNext),
+        ?lastButton,
       ],
     );
+    // A small phone has no room for all of them.
+    return FittedBox(fit: BoxFit.scaleDown, child: row);
   }
 
   Widget _buildButton(

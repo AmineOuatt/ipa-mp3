@@ -9,11 +9,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/audio_position.dart';
 import '../../../../core/utils/duration_formatter.dart';
 import '../../../../models/models.dart';
-import '../../../../services/auto_segments.dart';
-import '../../../../services/mushaf.dart';
 import '../widgets/cover_switch.dart';
-import '../widgets/mushaf_view.dart';
 import '../widgets/pill_button.dart';
+import '../widgets/recited_mushaf.dart';
 import '../widgets/segment_bounds_sheet.dart';
 
 /// Plays one saved segment, as if it were the whole audio.
@@ -55,12 +53,6 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
   late Duration _position = _segment.start;
 
   bool _showsMushaf = false;
-  Mushaf? _mushaf;
-
-  /// The place in the mushaf of the ayah that is recited.
-  final ValueNotifier<int?> _currentAyah = ValueNotifier(null);
-  MushafView? _mushafView;
-  String? _mushafSegmentId;
 
   late final StreamSubscription<Duration> _positionSubscription;
   late final StreamSubscription<PlayerState> _stateSubscription;
@@ -88,13 +80,12 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
   void dispose() {
     _positionSubscription.cancel();
     _stateSubscription.cancel();
-    _currentAyah.dispose();
     super.dispose();
   }
 
   // The mushaf
 
-  bool get _hasMushaf => _ayahs.isNotEmpty;
+  bool get _hasMushaf => widget.ayahs?.of(_reading).isNotEmpty ?? false;
 
   /// The reading that the segment was made with, or the last one that the user
   /// chose for this audio.
@@ -107,56 +98,17 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
     return ayahs?.reading ?? Reading.hafs;
   }
 
-  List<FoundAyah> get _ayahs => widget.ayahs?.of(_reading) ?? const [];
-
   Future<void> _loadView() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() => _showsMushaf = prefs.getBool(_showsMushafKey) ?? false);
-    _loadMushaf();
   }
 
   Future<void> _changeView(bool showsMushaf) async {
     HapticFeedback.selectionClick();
     setState(() => _showsMushaf = showsMushaf);
-    _loadMushaf();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_showsMushafKey, showsMushaf);
-  }
-
-  /// Loads the mushaf of the segment, if it is needed and not there yet.
-  Future<void> _loadMushaf() async {
-    if (!_showsMushaf || !_hasMushaf || _mushaf?.reading == _reading) return;
-    final mushaf = await Mushaf.load(_reading);
-    if (!mounted || mushaf.reading != _reading) return;
-    setState(() => _mushaf = mushaf);
-    _findCurrentAyah();
-  }
-
-  void _findCurrentAyah() {
-    final mushaf = _mushaf;
-    if (mushaf == null || mushaf.reading != _reading) return;
-    final index = widget.ayahs!.at(_reading, _position);
-    if (index == null) {
-      _currentAyah.value = null;
-      return;
-    }
-    // A player that goes to the start of the segment can stop a little before
-    // it, at the end of another ayah.
-    final (first, last) = _placesOf(_segment, mushaf);
-    _currentAyah.value = mushaf.placeOf(_ayahs[index]).clamp(first, last);
-  }
-
-  /// The first and the last ayah of the segment. A segment of the user may
-  /// have none: then it is the next one.
-  (int, int) _placesOf(LoopBookmark segment, Mushaf mushaf) {
-    final inside = widget.ayahs!.between(_reading, segment.start, segment.end);
-    if (limitsOf(inside) case (final first, final last)) {
-      return (mushaf.placeOf(first), mushaf.placeOf(last));
-    }
-    final next = _ayahs.where((ayah) => ayah.end > segment.start).firstOrNull;
-    final place = mushaf.placeOf(next ?? _ayahs.last);
-    return (place, place);
   }
 
   // Playing
@@ -164,7 +116,6 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
   void _onPosition(Duration position) {
     if (!mounted) return;
     setState(() => _position = position);
-    _findCurrentAyah();
     if (position >= _segment.end) _onEnd();
   }
 
@@ -184,8 +135,6 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
       _position = _segment.start;
     });
     widget.onSegmentChanged(_segment);
-    _loadMushaf();
-    _findCurrentAyah();
     widget.player.seek(_segment.start);
   }
 
@@ -295,14 +244,13 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12),
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: AppColors.card,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: _buildMushaf(),
+          child: RecitedMushaf(
+            player: widget.player,
+            ayahs: widget.ayahs!,
+            reading: _reading,
+            start: _segment.start,
+            end: _segment.end,
+            partId: _segment.id,
           ),
         ),
         Padding(
@@ -334,31 +282,6 @@ class _SegmentPlayerScreenState extends State<SegmentPlayerScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildMushaf() {
-    final mushaf = _mushaf;
-    if (mushaf == null || mushaf.reading != _reading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    final segment = _placesOf(_segment, mushaf);
-    final shown = _mushafView;
-    // The same widget is given back while nothing changes, so that the mushaf
-    // is not built again each time that the position moves.
-    if (shown != null &&
-        shown.mushaf == mushaf &&
-        shown.segment == segment &&
-        _mushafSegmentId == _segment.id) {
-      return shown;
-    }
-    _mushafSegmentId = _segment.id;
-    return _mushafView = MushafView(
-      // Another segment always opens at its beginning.
-      key: ValueKey(_segment.id),
-      mushaf: mushaf,
-      segment: segment,
-      current: _currentAyah,
     );
   }
 

@@ -38,6 +38,9 @@ class SavedAudioEntry {
 
   bool get isOnline => isOnlinePath(path);
 
+  /// Whether the mushaf can follow this audio.
+  bool get hasMushaf => ayahs?.of(ayahs!.reading).isNotEmpty ?? false;
+
   /// The place in a playlist: the one it was saved with, or the number that
   /// the file name begins with. Audios without any come last.
   int get sortIndex {

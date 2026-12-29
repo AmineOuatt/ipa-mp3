@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mp3/core/constants/app_colors.dart';
 import 'package:mp3/core/constants/surah_names.dart';
+import 'package:mp3/features/player/presentation/widgets/mushaf_button.dart';
 import 'package:mp3/features/player/presentation/widgets/mushaf_view.dart';
 import 'package:mp3/features/player/presentation/widgets/segment_filter.dart';
 import 'package:mp3/models/models.dart';
@@ -443,6 +444,149 @@ void main() {
       expect(firstText(app.tester), startsWith(warsh.textOf(68, 19)));
     },
   );
+
+  // The whole audio, from the main screen
+
+  final bookOfAudio = find.byType(MushafButton);
+  const unknown = 'Split this audio first to see the mushaf';
+
+  testApp(
+    'the whole audio opens at the ayah that is recited, and follows it',
+    saved: saved,
+    (app) async {
+      final ayahs = hizb57Ayahs(Reading.hafs);
+      Duration inside(FoundAyah ayah) =>
+          ayah.start + const Duration(milliseconds: 5);
+      void expectGreen(FoundAyah ayah) => expect(
+        greenTexts(app.tester).single,
+        startsWith(hafs.textOf(ayah.surah, ayah.number)),
+      );
+
+      await openAudio(app, 'Hizb 57');
+      await app.tap(find.byIcon(Icons.pause));
+      await app.playTo(inside(ayahs[150]));
+      app.player.log.clear();
+      await app.tap(bookOfAudio);
+      await app.waitFor(view);
+      expect(find.text('WHOLE AUDIO'), findsOneWidget);
+      expect(find.text('Hizb 57'), findsOneWidget);
+      expectGreen(ayahs[150]);
+      // All its ayahs are white, and nothing was sent to the player.
+      expect(colorOf(app.tester, greenTexts(app.tester).single), Colors.white);
+      for (final index in [151, 152, 3, 0, 205]) {
+        await app.playTo(inside(ayahs[index]));
+        expectGreen(ayahs[index]);
+      }
+      expect(app.player.log, isEmpty);
+
+      // The buttons are the ones of the main screen.
+      final target = inside(ayahs[205]) - const Duration(seconds: 5);
+      await app.tap(find.byIcon(Icons.replay_5_rounded));
+      expect(app.player.log, ['seek ${target.inMilliseconds}']);
+      expectGreen(ayahs.lastWhere((ayah) => ayah.start <= target));
+    },
+  );
+
+  testApp(
+    'the whole audio is not held back by the segment that was chosen',
+    saved: saved,
+    (app) async {
+      await openAudio(app, 'Hizb 57');
+      await app.tap(find.text('mine'));
+      await app.tap(find.byIcon(Icons.keyboard_arrow_down));
+      app.player.log.clear();
+      await app.tap(bookOfAudio);
+      await app.waitFor(view);
+      // The segment ends at 2 seconds, and the audio goes on without a stop.
+      await app.playTo(const Duration(seconds: 30));
+      expect(app.player.log, isEmpty);
+      expect(find.byIcon(Icons.pause), findsOneWidget);
+    },
+  );
+
+  testApp(
+    'next opens the mushaf of the next audio',
+    saved: phone([
+      splitAudioEntry('In Hafs', Reading.hafs),
+      splitAudioEntry('In Warsh', Reading.warsh),
+      audio('Never split'),
+    ]),
+    (app) async {
+      Mushaf shown() => app.tester.widget<MushafView>(view).mushaf;
+
+      await openAudio(app, 'In Hafs');
+      await app.tap(bookOfAudio);
+      await app.waitFor(view);
+      expect(shown().reading, Reading.hafs);
+
+      await app.tap(find.byIcon(Icons.skip_next_rounded));
+      await app.waitFor(view);
+      expect(find.text('In Warsh'), findsOneWidget);
+      expect(shown().reading, Reading.warsh);
+      await app.tap(find.byIcon(Icons.pause));
+      await app.playTo(const Duration(milliseconds: 5));
+      expect(greenTexts(app.tester).single, startsWith(warsh.textOf(67, 1)));
+
+      await app.tap(find.byIcon(Icons.skip_next_rounded));
+      expect(find.text('Never split'), findsOneWidget);
+      expect(view, findsNothing);
+      expect(find.text(unknown), findsOneWidget);
+
+      await app.tap(find.byIcon(Icons.skip_next_rounded));
+      await app.waitFor(view);
+      expect(shown().reading, Reading.hafs);
+    },
+  );
+
+  testApp('the book of an audio that was never split is grey', saved: saved, (
+    app,
+  ) async {
+    Color? color() => app.tester
+        .widget<Icon>(find.descendant(of: bookOfAudio, matching: book))
+        .color;
+
+    // No audio is open: nothing happens.
+    await app.tap(bookOfAudio);
+    expect(find.text(unknown), findsNothing);
+
+    await openAudio(app, 'Never split');
+    expect(color(), Colors.white24);
+    await app.tap(bookOfAudio);
+    expect(view, findsNothing);
+    expect(find.text(unknown), findsOneWidget);
+
+    await openAudio(app, 'Hizb 57');
+    expect(color(), AppColors.primary);
+  });
+
+  for (final (width, language) in [(320, 'en'), (360, 'en'), (360, 'ar')]) {
+    testApp(
+      'the mushaf of the whole audio on a phone of $width, $language',
+      saved: {...saved, 'app_language_code': language},
+      (app) async {
+        await openAudio(app, 'Hizb 57');
+        final screen = Size(width * 2, 1280);
+        app.tester.view.devicePixelRatio = 2;
+        if (width == 360) {
+          app.tester.view.physicalSize = screen;
+          await app.settle();
+          // The whole button is on the screen, and play stays in the middle.
+          final button = app.tester.getRect(bookOfAudio);
+          expect(button.left, greaterThanOrEqualTo(0));
+          expect(button.right, lessThanOrEqualTo(360));
+          final play = app.tester.getCenter(find.byIcon(Icons.pause));
+          expect(play.dx, moreOrLessEquals(180, epsilon: 1));
+        }
+        await app.tap(bookOfAudio);
+        app.tester.view.physicalSize = screen;
+        app.tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+        addTearDown(app.tester.platformDispatcher.clearAllTestValues);
+        await app.waitFor(view);
+        expect(greenTexts(app.tester).length, 1);
+        expect(app.tester.getSize(view).height, greaterThan(300));
+      },
+    );
+  }
 
   for (final language in ['en', 'ar']) {
     testApp(

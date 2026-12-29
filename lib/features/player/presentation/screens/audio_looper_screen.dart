@@ -33,9 +33,11 @@ import '../../../quran/presentation/screens/quran_browser_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../widgets/loop_editor.dart';
 import '../widgets/main_app_bar.dart';
+import '../widgets/mushaf_button.dart';
 import '../widgets/playback_controls.dart';
 import '../widgets/segment_filter.dart';
 import '../widgets/segment_list.dart';
+import 'audio_mushaf_screen.dart';
 import 'segment_player_screen.dart';
 
 /// The main screen: plays an audio, and repeats a part of it.
@@ -658,6 +660,31 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
     if (mounted) _selectSegment(last);
   }
 
+  /// Opens the mushaf of the whole audio, at the ayah that is recited now.
+  void _openMushaf() {
+    HapticFeedback.selectionClick();
+    // The whole audio goes on, and not only the segment that was chosen last.
+    if (_selectedSegmentId != null) {
+      setState(() {
+        _loopStart = Duration.zero;
+        _loopEnd = _duration;
+        _selectedSegmentId = null;
+      });
+    }
+    _openScreen(
+      AudioMushafScreen(
+        player: _player,
+        openAudio: () => _currentEntry,
+        onSeek: _seekInLoop,
+        onPrevious: _skipToPreviousAudio,
+        onBack: () => _skipBy(-_skip),
+        onTogglePlaying: _togglePlaying,
+        onForward: () => _skipBy(_skip),
+        onNext: _skipToNextAudio,
+      ),
+    );
+  }
+
   /// Goes back to all the segments when the last one of a kind is gone.
   void _leaveEmptyFilter() {
     if (_filter.of(_currentEntry?.segments ?? const []).isEmpty) {
@@ -870,6 +897,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
                     onTogglePlaying: _togglePlaying,
                     onForward: () => _skipBy(_skip),
                     onNext: _skipToNextAudio,
+                    lastButton: MushafButton(audio: entry, onOpen: _openMushaf),
                   ),
                   const SizedBox(height: 2),
                   PlaybackProgress(

@@ -440,6 +440,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafUnknown => 'قسم هذا التسجيل أولا لرؤية المصحف';
 
   @override
+  String get wholeAudio => 'التسجيل كاملا';
+
+  @override
   String get showCover => 'العرض العادي';
 
   @override

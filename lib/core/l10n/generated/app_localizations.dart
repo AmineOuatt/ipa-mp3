@@ -752,6 +752,12 @@ abstract class AppLocalizations {
   /// **'Split this audio first to see the mushaf'**
   String get mushafUnknown;
 
+  /// No description provided for @wholeAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'WHOLE AUDIO'**
+  String get wholeAudio;
+
   /// No description provided for @showCover.
   ///
   /// In en, this message translates to:

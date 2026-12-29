@@ -398,6 +398,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafUnknown => 'Split this audio first to see the mushaf';
 
   @override
+  String get wholeAudio => 'WHOLE AUDIO';
+
+  @override
   String get showCover => 'Normal view';
 
   @override
