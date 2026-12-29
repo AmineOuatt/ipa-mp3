@@ -519,7 +519,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
   ]) async {
     final audio = await Navigator.push<Object?>(
       context,
-      MaterialPageRoute(builder: (_) => browser, fullscreenDialog: true),
+      MaterialPageRoute(builder: (_) => browser),
     );
     if (mounted && audio is SavedAudioEntry) _useQuranAudio(audio);
   }
@@ -582,6 +582,12 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
 
   Future<void> _openScreen(Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+
+  /// Opens a page that comes from below, and that is left with a swipe down.
+  Future<void> _openPlayer(Widget screen) => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => screen, fullscreenDialog: true),
+  );
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(
@@ -655,7 +661,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
     final segments = _filter.of(entry.segments);
     var last = segment;
     _isSegmentPlayerOpen = true;
-    await _openScreen(
+    await _openPlayer(
       SegmentPlayerScreen(
         player: _player,
         segments: segments,
@@ -682,7 +688,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
         _selectedSegmentId = null;
       });
     }
-    _openScreen(
+    _openPlayer(
       AudioMushafScreen(
         player: _player,
         openAudio: () => _currentEntry,

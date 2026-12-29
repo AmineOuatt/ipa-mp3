@@ -8,7 +8,8 @@ Branch: `feature/auto-split`. Steps 1 and 2 change the same page, so they are on
 |---|---|
 | 1. The segments window | Done |
 | 2. The swipe to the library | Done |
-| 3. All tests, and the app on an emulator | To do |
+| 3. Every page is left with a swipe | Done |
+| 4. All tests, and the app on an emulator | To do |
 
 ## Step 1. The segments window
 
@@ -28,7 +29,20 @@ Branch: `feature/auto-split`. Steps 1 and 2 change the same page, so they are on
 - It closes with a swipe back, a tap beside it, the back button, or when an audio is chosen.
 - The button with three lines opens the library from the bottom, as before. Both show the same.
 
-## Step 3. Tests
+## Step 3. Every page is left with a swipe
+
+- A segment, and the mushaf of the whole audio, come from below. A swipe down on the cover, the title
+  or an empty spot brings the main page back. On the mushaf itself, the finger scrolls the text.
+- The other pages (Quran, surahs, YouTube, settings, about) come from the side. A swipe from left to
+  right leaves them. In Arabic it is from right to left.
+- The page follows the finger, and the page before is seen behind it. It leaves after about a third of
+  the screen, or with a short and quick swipe. Otherwise it comes back.
+- The segments window is held anywhere, not only by its line. A long list scrolls first, and pulls the
+  window down from its top.
+- The line of the library from the bottom follows the finger too.
+- This is one setting of the theme, so a new page has it without more work.
+
+## Step 4. Tests
 
 Pull and let go in both directions, slow and fast. Search, filter, back button, rename and delete in
 the window. Swipe on each slider: only the slider moves. Arabic, small phones, large text. All the

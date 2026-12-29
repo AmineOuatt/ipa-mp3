@@ -29,6 +29,22 @@ class PullUpSheetState extends State<PullUpSheet>
 
   void toggle() => slide.value > 0.5 ? close() : open();
 
+  /// Whether a list that is at its top is pulling the sheet down.
+  bool _isPulledByList = false;
+
+  void _onScroll(ScrollNotification scroll) {
+    // The text in a search box scrolls to the side.
+    if (scroll.metrics.axis != Axis.vertical) return;
+    if (scroll is OverscrollNotification) {
+      if (scroll.overscroll >= 0 || scroll.dragDetails == null) return;
+      _isPulledByList = true;
+      dragBy(scroll.overscroll / _way);
+    } else if (scroll is ScrollEndNotification && _isPulledByList) {
+      _isPulledByList = false;
+      endDrag(-(scroll.dragDetails?.primaryVelocity ?? 0) / _way);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return closedByBack(
@@ -68,7 +84,8 @@ class PullUpSheetState extends State<PullUpSheet>
   }
 }
 
-/// The part of a [PullUpSheet] that is held to pull it up or down.
+/// The part of a [PullUpSheet] that is held to pull it up or down. A list in it
+/// scrolls first. At its top, it pulls the sheet down.
 class PullUpArea extends StatelessWidget {
   final Widget child;
 
@@ -83,7 +100,13 @@ class PullUpArea extends StatelessWidget {
           sheet.dragBy(-details.primaryDelta! / sheet._way),
       onVerticalDragEnd: (details) =>
           sheet.endDrag(-details.primaryVelocity! / sheet._way),
-      child: child,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          sheet._onScroll(notification);
+          return false;
+        },
+        child: child,
+      ),
     );
   }
 }

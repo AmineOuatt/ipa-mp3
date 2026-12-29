@@ -97,52 +97,48 @@ class _SegmentListState extends State<SegmentList> {
         .toList();
     final hasFilters = widget.segments.any((segment) => segment.kind != null);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        PullUpArea(
-          child: Column(
-            children: [
-              SheetHandle(onTap: _sheet.toggle),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 40),
-                  child: AnimatedBuilder(
-                    animation: _sheet.slide,
-                    builder: (context, _) => _buildHeader(l10n),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (widget.segments.isNotEmpty)
-          AnimatedBuilder(
-            animation: _sheet.slide,
-            builder: (context, _) => _buildSearch(l10n),
-          ),
-        ?widget.card,
-        if (hasFilters)
+    return PullUpArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SheetHandle(onTap: _sheet.toggle),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 16, 0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                SegmentFilterMenu(
-                  segments: widget.segments,
-                  filter: widget.filter,
-                  onChanged: widget.onFilterChanged,
-                ),
-                Text(
-                  l10n.segmentCount(matches.length),
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: AnimatedBuilder(
+                animation: _sheet.slide,
+                builder: (context, _) => _buildHeader(l10n),
+              ),
             ),
           ),
-        Expanded(child: _buildList(l10n, matches)),
-      ],
+          if (widget.segments.isNotEmpty)
+            AnimatedBuilder(
+              animation: _sheet.slide,
+              builder: (context, _) => _buildSearch(l10n),
+            ),
+          ?widget.card,
+          if (hasFilters)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 16, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  SegmentFilterMenu(
+                    segments: widget.segments,
+                    filter: widget.filter,
+                    onChanged: widget.onFilterChanged,
+                  ),
+                  Text(
+                    l10n.segmentCount(matches.length),
+                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          Expanded(child: _buildList(l10n, matches)),
+        ],
+      ),
     );
   }
 
@@ -206,6 +202,8 @@ class _SegmentListState extends State<SegmentList> {
     if (matches.isEmpty) return _buildMessage(l10n.noMatchingSegments);
 
     return ReorderableListView.builder(
+      // A short list leaves the finger to the sheet.
+      physics: const ClampingScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         12,
         4,

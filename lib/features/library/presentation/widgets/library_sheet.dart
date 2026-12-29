@@ -42,6 +42,24 @@ class _LibrarySheetState extends State<LibrarySheet> {
     _resizeTo(_isFullScreen ? _defaultSize : 1.0, milliseconds: 300);
   }
 
+  void _drag(DragUpdateDetails details) {
+    final change = _sheetController.pixelsToSize(details.primaryDelta!);
+    final size = _sheetController.size - change;
+    _sheetController.jumpTo(size.clamp(0.0, 1.0));
+  }
+
+  /// Goes to the nearest size, or further if the finger was quick.
+  void _endDrag(DragEndDetails details) {
+    final speed = _sheetController.pixelsToSize(details.primaryVelocity!);
+    final size = _sheetController.size - (speed * 0.2).clamp(-0.4, 0.4);
+    if (size < 0.5) {
+      Navigator.of(context).pop();
+    } else {
+      final isFull = size > (1 + _defaultSize) / 2;
+      _resizeTo(isFull ? 1 : _defaultSize, milliseconds: 200);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -71,7 +89,11 @@ class _LibrarySheetState extends State<LibrarySheet> {
               bottom: false,
               child: Column(
                 children: [
-                  SheetHandle(onTap: _toggleFullScreen),
+                  GestureDetector(
+                    onVerticalDragUpdate: _drag,
+                    onVerticalDragEnd: _endDrag,
+                    child: SheetHandle(onTap: _toggleFullScreen),
+                  ),
                   Expanded(child: widget.builder(scrollController)),
                 ],
               ),
