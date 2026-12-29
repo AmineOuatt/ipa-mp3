@@ -31,37 +31,39 @@ class PullUpSheetState extends State<PullUpSheet>
 
   @override
   Widget build(BuildContext context) {
-    return CustomMultiChildLayout(
-      delegate: _SheetLayout(slide, (way) => _way = max(way, 1)),
-      children: [
-        LayoutId(id: _Part.page, child: widget.page),
-        LayoutId(
-          id: _Part.sheet,
-          child: AnimatedBuilder(
-            animation: slide,
-            child: widget.sheet,
-            builder: (context, sheet) => BlockSemantics(
-              blocking: slide.isCompleted,
-              child: Material(
-                color: AppColors.surface,
-                clipBehavior: Clip.antiAlias,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(24 * (1 - slide.value)),
+    return closedByBack(
+      child: CustomMultiChildLayout(
+        delegate: _SheetLayout(slide, (way) => _way = max(way, 1)),
+        children: [
+          LayoutId(id: _Part.page, child: widget.page),
+          LayoutId(
+            id: _Part.sheet,
+            child: AnimatedBuilder(
+              animation: slide,
+              child: widget.sheet,
+              builder: (context, sheet) => BlockSemantics(
+                blocking: slide.isCompleted,
+                child: Material(
+                  color: AppColors.surface,
+                  clipBehavior: Clip.antiAlias,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(24 * (1 - slide.value)),
+                    ),
+                    side: const BorderSide(color: AppColors.border),
                   ),
-                  side: const BorderSide(color: AppColors.border),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    top: MediaQuery.paddingOf(context).top * slide.value,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      top: MediaQuery.paddingOf(context).top * slide.value,
+                    ),
+                    child: sheet,
                   ),
-                  child: sheet,
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

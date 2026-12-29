@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mp3/features/library/presentation/widgets/library_panel.dart';
@@ -263,6 +264,42 @@ void main() {
     expect(top(app), 0);
     await back(app);
     expect(top(app), rest);
+  });
+
+  testApp('Android knows when the back button is used', saved: saved, (
+    app,
+  ) async {
+    // It asks before the button is pressed. Without an answer, it leaves the
+    // app.
+    bool? isUsed;
+    final messenger = app.tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+        isUsed = call.arguments as bool;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    app.tester.binding.handleAppLifecycleStateChanged(
+      AppLifecycleState.resumed,
+    );
+    await openAudio(app, 'Two');
+    expect(isUsed, isFalse);
+
+    await app.tap(line);
+    expect(isUsed, isTrue);
+    await swipe(app, app.tester.getCenter(find.text('a')), 250);
+    await back(app);
+    expect(isUsed, isTrue);
+    await back(app);
+    expect(isUsed, isFalse);
+
+    await swipe(app, app.tester.getCenter(line), 250);
+    expect(isUsed, isTrue);
+    await back(app);
+    expect(isUsed, isFalse);
   });
 
   testApp('the sliders keep their own swipes', saved: saved, (app) async {

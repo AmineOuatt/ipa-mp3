@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 /// For something on a page that is pulled open with a finger. It goes to the
-/// nearest end when it is let go, and the back button closes it.
+/// nearest end when it is let go.
 mixin SlidingState<T extends StatefulWidget>
     on State<T>, SingleTickerProviderStateMixin<T> {
   /// From 0, closed, to 1, open.
@@ -10,7 +12,7 @@ mixin SlidingState<T extends StatefulWidget>
     duration: const Duration(milliseconds: 250),
   );
 
-  LocalHistoryEntry? _backEntry;
+  bool _isOpen = false;
 
   @override
   void dispose() {
@@ -19,21 +21,13 @@ mixin SlidingState<T extends StatefulWidget>
   }
 
   void open() {
-    if (_backEntry == null) {
-      _backEntry = LocalHistoryEntry(onRemove: _slideBack);
-      ModalRoute.of(context)?.addLocalHistoryEntry(_backEntry!);
-    }
+    if (!_isOpen) setState(() => _isOpen = true);
     slide.animateTo(1, curve: Curves.easeOut);
   }
 
   void close() {
-    final entry = _backEntry;
-    entry == null ? _slideBack() : entry.remove();
-  }
-
-  void _slideBack() {
-    _backEntry = null;
-    if (mounted) slide.animateBack(0, curve: Curves.easeOut);
+    if (_isOpen) setState(() => _isOpen = false);
+    slide.animateBack(0, curve: Curves.easeOut);
   }
 
   /// [part] is how far the finger moved, as a part of the whole way.
@@ -43,5 +37,33 @@ mixin SlidingState<T extends StatefulWidget>
   void endDrag(double speed) {
     final opens = speed.abs() > 1 ? speed > 0 : slide.value > 0.5;
     opens ? open() : close();
+  }
+
+  /// Makes the back button close this. Android must know before that the app
+  /// will use the button, or it leaves the app: that is what [PopScope] does.
+  Widget closedByBack({required Widget child}) {
+    return PopScope(
+      canPop: !_isOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || !_isOpen || _isUnderAnother) return;
+        // Later, because everything on the page is asked now, and what is
+        // under this must still see it open.
+        scheduleMicrotask(() {
+          if (mounted) close();
+        });
+      },
+      child: child,
+    );
+  }
+
+  /// Whether something that is open covers this. It closes first.
+  bool get _isUnderAnother {
+    var isUnder = false;
+    context.visitAncestorElements((element) {
+      final state = element is StatefulElement ? element.state : null;
+      isUnder = state is SlidingState && state._isOpen;
+      return !isUnder;
+    });
+    return isUnder;
   }
 }

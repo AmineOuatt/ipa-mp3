@@ -33,29 +33,31 @@ class SidePanelState extends State<SidePanel>
   @override
   Widget build(BuildContext context) {
     final direction = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = min(constraints.maxWidth * 0.87, 360.0);
-        return GestureDetector(
-          onHorizontalDragUpdate: (details) =>
-              dragBy(details.primaryDelta! * direction / width),
-          onHorizontalDragEnd: (details) =>
-              endDrag(details.primaryVelocity! * direction / width),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              widget.page,
-              AnimatedBuilder(
-                animation: slide,
-                child: _buildPanel(width),
-                builder: (context, panel) => slide.isDismissed
-                    ? const SizedBox.shrink()
-                    : _buildOpen(context, panel!, direction),
-              ),
-            ],
-          ),
-        );
-      },
+    return closedByBack(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = min(constraints.maxWidth * 0.87, 360.0);
+          return GestureDetector(
+            onHorizontalDragUpdate: (details) =>
+                dragBy(details.primaryDelta! * direction / width),
+            onHorizontalDragEnd: (details) =>
+                endDrag(details.primaryVelocity! * direction / width),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                widget.page,
+                AnimatedBuilder(
+                  animation: slide,
+                  child: _buildPanel(width),
+                  builder: (context, panel) => slide.isDismissed
+                      ? const SizedBox.shrink()
+                      : _buildOpen(context, panel!, direction),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
