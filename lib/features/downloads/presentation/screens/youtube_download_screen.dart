@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:youtube_explode_dart/youtube_explode_dart.dart'
-    show Playlist, Video;
+import 'package:youtube_explode_dart/youtube_explode_dart.dart' show Video;
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/file_names.dart';
 import '../../../../services/download_service.dart';
+import '../../../../services/youtube_link.dart';
+import '../../../../services/youtube_playlist.dart';
 import '../../../../shared/widgets/custom_audio_notification_bar.dart';
 import '../widgets/download_controls.dart';
 import '../widgets/download_folder_dialog.dart';
@@ -29,10 +30,9 @@ class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  // What was found: a video, or a playlist and its videos.
+  // What was found: a video or a playlist.
   Video? _video;
-  Playlist? _playlist;
-  List<Video> _playlistVideos = [];
+  YoutubePlaylist? _playlist;
 
   @override
   void dispose() {
@@ -50,32 +50,30 @@ class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
   }
 
   Future<void> _analyzeUrl() async {
-    final url = _urlController.text.trim();
-    if (url.isEmpty) return;
+    final text = _urlController.text.trim();
+    if (text.isEmpty) return;
 
+    final link = YoutubeLink.find(text);
     setState(() {
-      _isLoading = true;
-      _errorMessage = null;
+      _isLoading = link != null;
+      _errorMessage = link == null ? 'This is not a YouTube link.' : null;
       _video = null;
       _playlist = null;
     });
+    if (link == null) return;
 
-    final youtube = _downloadService.youtube;
     try {
-      if (url.contains('list=') || url.contains('playlist')) {
-        final playlist = await youtube.fetchPlaylistMetadata(url);
-        final videos = await youtube.fetchPlaylistVideos(url);
-        if (!mounted) return;
-        setState(() {
-          _playlist = playlist;
-          _playlistVideos = videos;
-        });
-      } else {
-        final video = await youtube.fetchVideoMetadata(url);
-        if (!mounted) return;
-        setState(() => _video = video);
-      }
+      final playlist = await _findPlaylist(link);
+      final video = playlist == null
+          ? await _downloadService.youtube.fetchVideo(link.videoId!)
+          : null;
+      if (!mounted) return;
+      setState(() {
+        _playlist = playlist;
+        _video = video;
+      });
     } catch (e) {
+      debugPrint('Error loading $text: $e');
       if (!mounted) return;
       setState(() {
         _errorMessage =
@@ -83,6 +81,19 @@ class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
       });
     }
     setState(() => _isLoading = false);
+  }
+
+  /// The playlist of [link]. Null if only its video can be downloaded: YouTube
+  /// does not show the videos of a mix or of a private playlist.
+  Future<YoutubePlaylist?> _findPlaylist(YoutubeLink link) async {
+    final id = link.playlistId;
+    if (id == null) return null;
+    try {
+      return await _downloadService.youtube.fetchPlaylist(id);
+    } catch (_) {
+      if (link.videoId == null) rethrow;
+      return null;
+    }
   }
 
   void _downloadVideo(Video video) {
@@ -97,12 +108,11 @@ class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
     });
   }
 
-  Future<void> _downloadPlaylist(Playlist playlist) async {
-    final videos = _playlistVideos;
+  Future<void> _downloadPlaylist(YoutubePlaylist playlist) async {
     final hasStarted = await downloadAsFolder(
       context,
       title: 'Download Playlist as Folder',
-      text: '${videos.length} audio tracks will be downloaded.',
+      text: '${playlist.videos.length} audio tracks will be downloaded.',
       label: 'Folder Name / Reciter',
       initialName: sanitizeFilename(playlist.title),
       confirmButton: (onPressed) => TextButton(
@@ -114,7 +124,6 @@ class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
       ),
       start: (folder) => _downloadService.enqueuePlaylistDownload(
         playlist: playlist,
-        videos: videos,
         customFolderName: folder,
       ),
       message: (count, folder) => 'Queued $count tracks in folder "$folder"',
@@ -229,7 +238,6 @@ class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
         const SizedBox(height: 12),
         PlaylistPreview(
           playlist,
-          videoCount: _playlistVideos.length,
           onDownload: () => _downloadPlaylist(playlist),
         ),
       ],

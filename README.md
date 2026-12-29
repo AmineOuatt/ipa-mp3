@@ -53,7 +53,7 @@ assets/
 * **`AppAudioHandler`**: Connects the player to the media notification, the lock screen and the home widget.
 * **`AudioLibrary`**: Loads, saves and changes the audios and their groups.
 * **`DownloadService`**: Runs the download queue, two at a time, and notes the state of each folder in its `.playlist.json`. `AudioLibrary.addDownloaded` then turns the online audio into the downloaded one.
-* **`YoutubeService`**: Finds videos, playlists and the streams that can be downloaded.
+* **`YoutubeService`**: Finds videos, playlists and the streams that can be downloaded, and downloads them in parts. `YoutubeLink` reads the link, and `YoutubePlaylist` the answers about a playlist. YouTube changes often: `flutter test test/youtube_live_test.dart --dart-define=live=true` tells whether it still works, and the list `_apps` is the first place to look if not.
 * **`RecitationAnalyser`**: Finds the ayahs of an audio. It converts it (`AudioConverter`), cuts it at the pauses (`Loudness`), writes what is said (`RecitationModel`) and looks for it in the Quran (`AyahMatcher`). `auto_segments.dart` then makes the segments. The tests and their results are in `auto-split/RESULTS.md`.
 * **`Mushaf`**: The pages of the Quran in one reading. `MushafView` shows them, and only builds the pages near the screen. `RecitedMushaf` makes it follow the player, for a segment and for the whole audio.
 
@@ -72,7 +72,7 @@ assets/
 5. **`QuranBrowserMode` and `SurahSelectionScreen`**:
    - The reciters of mp3quran.net and their suwar, which can be heard, used online or downloaded.
 6. **`YoutubeDownloadScreen`**:
-   - Finds a video or playlist from its link, and shows the download queue.
+   - Finds a video or playlist from its link, or from the text that the Share button of YouTube gives, and shows the download queue.
 
 ## Data Flow
 - **Audio Loading**: `_openAudio` loads an audio into the player and adds it to the library. The waveform is a placeholder: `_drawWaveform` makes 96 random values, because the player cannot read the sound of a file.

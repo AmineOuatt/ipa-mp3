@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+import 'package:youtube_explode_dart/youtube_explode_dart.dart' show Video;
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/duration_formatter.dart';
+import '../../../../services/youtube_playlist.dart';
 
 final _buttonStyle = ElevatedButton.styleFrom(
   backgroundColor: AppColors.primary,
@@ -74,19 +75,14 @@ class VideoPreview extends StatelessWidget {
 
 /// The playlist that a link leads to.
 class PlaylistPreview extends StatelessWidget {
-  final Playlist playlist;
-  final int videoCount;
+  final YoutubePlaylist playlist;
   final VoidCallback onDownload;
 
-  const PlaylistPreview(
-    this.playlist, {
-    super.key,
-    required this.videoCount,
-    required this.onDownload,
-  });
+  const PlaylistPreview(this.playlist, {super.key, required this.onDownload});
 
   @override
   Widget build(BuildContext context) {
+    final videoCount = playlist.videos.length;
     return _PreviewCard(
       child: Column(
         children: [

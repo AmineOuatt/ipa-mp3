@@ -5,13 +5,13 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
-import 'package:youtube_explode_dart/youtube_explode_dart.dart'
-    show Playlist, StreamInfo, Video;
+import 'package:youtube_explode_dart/youtube_explode_dart.dart' show Video;
 
 import '../core/utils/file_names.dart';
 import '../models/models.dart';
 import 'notification_service.dart';
 import 'playlist_file.dart';
+import 'youtube_playlist.dart';
 import 'youtube_service.dart';
 
 /// Downloads audios into the app, a few at a time.
@@ -26,10 +26,9 @@ class DownloadService {
   static const _minSurahBytes = 50000;
   static const _minTrackBytes = 1000;
 
-  /// How long YouTube has to send the first bytes of a stream.
-  static const _firstBytesTimeout = Duration(milliseconds: 3500);
+  /// The tests replace it, so that they do not need the internet.
+  YoutubeService youtube = YoutubeService();
 
-  final YoutubeService youtube = YoutubeService();
   final List<DownloadTask> _tasks = [];
   final StreamController<List<DownloadTask>> _tasksController =
       StreamController<List<DownloadTask>>.broadcast();
@@ -227,11 +226,11 @@ class DownloadService {
   /// Downloads a playlist into its own folder. Returns how many tracks were
   /// `skipped` because they are on the phone, and how many are `remaining`.
   Future<Map<String, int>> enqueuePlaylistDownload({
-    required Playlist playlist,
-    required List<Video> videos,
+    required YoutubePlaylist playlist,
     required String customFolderName,
   }) async {
-    final playlistId = playlist.id.value;
+    final playlistId = playlist.id;
+    final videos = playlist.videos;
     final existingFolder = await _findPlaylistFolder(playlistId);
     final folderName = existingFolder == null
         ? customFolderName
@@ -249,12 +248,12 @@ class DownloadService {
     for (final (i, video) in videos.indexed) {
       final number = '${i + 1}'.padLeft(numberLength, '0');
       final filename = '$number - ${sanitizeFilename(video.title)}';
-      final savedItem = savedItems[video.id.value];
+      final savedItem = savedItems[video.id];
       final finished = await _findFinishedTrack(folder, number, savedItem);
 
       tracks.add((
         task: DownloadTask(
-          id: video.id.value,
+          id: video.id,
           url: video.url,
           title: video.title,
           author: video.author,
@@ -453,7 +452,6 @@ class DownloadService {
     _setTaskStatus(task, DownloadStatus.stopped);
 
     final running = _running.remove(task.id);
-    await running?.subscription?.cancel();
     running?.client?.close();
     try {
       await running?.sink?.flush();
@@ -622,7 +620,7 @@ class DownloadService {
         await _downloadFile(task, '$path.mp3', running);
       }
     } catch (e) {
-      if (task.isStopped) return;
+      if (_wasStopped(task, running)) return;
       debugPrint('Download error for ${task.title}: $e');
       _setTaskStatus(task, DownloadStatus.failed);
       task.error = e.toString().replaceFirst('Exception: ', '');
@@ -705,111 +703,65 @@ class DownloadService {
     return null;
   }
 
-  /// Downloads the first stream of a video that YouTube does not block.
+  /// Downloads the first stream of a video that YouTube gives completely.
   Future<void> _downloadFromYoutube(
     DownloadTask task,
     String pathWithoutExtension,
     _RunningDownload running,
   ) async {
-    String? lastError;
+    final client = running.client = http.Client();
+    Object? lastError;
 
-    for (final stream in await youtube.findStreams(task.id)) {
+    await for (final stream in youtube.findStreams(task.id)) {
+      if (_wasStopped(task, running)) return;
       final path = '$pathWithoutExtension.${stream.fileExtension}';
       final file = File(path);
       final part = running.part = File('$path.part');
       final size = stream.size.totalBytes;
 
+      task.totalBytes = size;
       if (await file.exists() && await file.length() >= size) {
         task.downloadedBytes = size;
-        task.totalBytes = size;
         _complete(task, path);
         return;
       }
-
-      task.totalBytes = size;
       task.downloadedBytes = 0;
       task.progress = 0.0;
       _notify();
 
       try {
-        final received = await _receiveStream(task, stream, part, running);
-        if (received == null) {
-          if (await part.exists()) await part.delete();
-          lastError =
-              'Stream timed out with 0 bytes received (tag ${stream.tag}). Trying alternate stream.';
-          continue;
+        final sink = running.sink = part.openWrite();
+        int received = 0;
+        await for (final data in youtube.open(
+          stream,
+          client,
+          isStopped: () => _wasStopped(task, running),
+        )) {
+          if (_wasStopped(task, running)) return;
+          received += data.length;
+          sink.add(data);
+          _reportProgress(task, received, running);
         }
-        if (task.isStopped) return;
+        await sink.flush();
+        await sink.close();
+        if (_wasStopped(task, running)) return;
 
-        if (received > 0 && await part.exists()) {
-          await _finishFile(part, file);
-          task.downloadedBytes = size;
-          _complete(task, path);
-          return;
-        }
+        await _finishFile(part, file);
+        _complete(task, path);
+        return;
       } catch (e) {
-        if (task.isStopped) return;
-        lastError = e.toString();
+        if (_wasStopped(task, running)) return;
+        debugPrint('Stream ${stream.tag} of ${task.title} failed: $e');
+        lastError = e;
         await running.discard();
       }
     }
-
-    if (!task.isStopped) {
-      throw Exception(
-        lastError ??
-            'YouTube audio stream failed or was blocked by CDN. Please tap retry.',
-      );
-    }
+    throw lastError ?? Exception('This video has no sound to download.');
   }
 
-  /// Writes [stream] into [part]. Returns how many bytes it received, or null
-  /// if the first ones did not come in time.
-  Future<int?> _receiveStream(
-    DownloadTask task,
-    StreamInfo stream,
-    File part,
-    _RunningDownload running,
-  ) async {
-    if (await part.exists()) await part.delete();
-    final sink = running.sink = part.openWrite();
-
-    final started = Completer<bool>();
-    final ended = Completer<void>();
-    int received = 0;
-
-    final subscription = running.subscription = youtube
-        .open(stream)
-        .listen(
-          (chunk) {
-            if (!started.isCompleted) started.complete(true);
-            if (task.isStopped) return;
-            received += chunk.length;
-            sink.add(chunk);
-            _reportProgress(task, received, running);
-          },
-          onError: (Object error) {
-            if (!started.isCompleted) started.complete(false);
-            if (!ended.isCompleted) ended.completeError(error);
-          },
-          onDone: () {
-            if (!ended.isCompleted) ended.complete();
-          },
-          cancelOnError: true,
-        );
-
-    final hasStarted = await started.future.timeout(
-      _firstBytesTimeout,
-      onTimeout: () => false,
-    );
-    if (hasStarted) {
-      await ended.future;
-    } else {
-      await subscription.cancel();
-    }
-    await sink.flush();
-    await sink.close();
-    return hasStarted ? received : null;
-  }
+  /// Whether [running] was stopped. [task] may already run again since then.
+  bool _wasStopped(DownloadTask task, _RunningDownload running) =>
+      _running[task.id] != running;
 
   void _reportProgress(
     DownloadTask task,
@@ -858,7 +810,6 @@ typedef _FolderTrack = ({DownloadTask task, String filename, bool isDone});
 /// What a download holds open while it runs, so that it can be stopped.
 class _RunningDownload {
   http.Client? client;
-  StreamSubscription<List<int>>? subscription;
   IOSink? sink;
 
   /// Where the audio is written until it is complete.
@@ -881,7 +832,6 @@ class _RunningDownload {
   /// Closes everything, and deletes the incomplete file.
   Future<void> discard() async {
     try {
-      await subscription?.cancel();
       await sink?.close();
       final part = this.part;
       if (part != null && await part.exists()) await part.delete();
