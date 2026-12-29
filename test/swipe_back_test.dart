@@ -43,6 +43,8 @@ void main() {
   testApp('a segment is left with a swipe down', saved: saved, (app) async {
     await openAudio(app, 'Two');
     await app.tap(find.text('a'));
+    // Paused, or the segment can come to its end and be repeated meanwhile.
+    await app.tap(find.byIcon(Icons.pause));
     final cover = find.byIcon(Icons.music_note).first;
 
     // The page follows the finger, and the main page is seen behind it.

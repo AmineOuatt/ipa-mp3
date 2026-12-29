@@ -438,8 +438,14 @@ void main() {
       'showsMushaf': true,
     },
     (app) async {
+      final rub226 = hizb57Ayahs(
+        Reading.warsh,
+      ).firstWhere((ayah) => ayah.surah == 68 && ayah.number == 19).start;
       await openAudio(app, 'Hizb 57');
       await openSegment(app, 'Rub\'', 'rub 226');
+      // Paused, or the mushaf follows the recitation while it is loaded.
+      await app.tap(find.byIcon(Icons.pause));
+      app.player.moveTo(rub226);
       await app.waitFor(view);
       expect(firstText(app.tester), startsWith(warsh.textOf(68, 19)));
     },
