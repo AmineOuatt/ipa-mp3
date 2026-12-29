@@ -291,7 +291,7 @@ when a notification is closed ("Missing type parameter"). Nothing stopped workin
 
 **For you to test on your phone:** a long surah with slow internet, and the mushaf of a 1-hour audio.
 
-## After v4.9: the segments window, the swipes and the new Warsh font
+## v5.0: the segments window, the swipes and the new Warsh font
 
 All 192 tests pass, 23 of them new. They pull and let go slowly and quickly, in both directions, in
 English and in Arabic, and check that sliders and lists keep their own movements.
