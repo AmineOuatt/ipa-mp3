@@ -88,10 +88,12 @@ void main() {
   List<int> bytesOf(SavedAudioEntry audio) =>
       {...File(audio.path).readAsBytesSync()}.toList();
 
+  /// The audios on the phone, without the lists of the folders. A list is written
+  /// to a second file first, which can still be there for a moment.
   List<File> files() => Directory('${phone.path}/audios')
       .listSync(recursive: true)
       .whereType<File>()
-      .where((file) => !file.path.endsWith('.json'))
+      .where((file) => !file.path.contains('.playlist.json'))
       .toList();
 
   test('it is the same entry, with its name, segments and group', () async {
