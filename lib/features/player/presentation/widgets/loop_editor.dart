@@ -35,7 +35,7 @@ class LoopEditor extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         GestureDetector(
-          onTapDown: (details) {
+          onTapUp: (details) {
             if (duration == Duration.zero) return;
             final width = MediaQuery.of(context).size.width;
             onSeek(timeAt(details.localPosition.dx / width, duration));

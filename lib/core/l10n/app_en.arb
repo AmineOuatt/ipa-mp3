@@ -52,6 +52,7 @@
   "youtubeDownload": "YouTube Audio Download",
   "downloadPlaylist": "Download Playlist",
   "savedSegments": "Saved Segments",
+  "searchSegments": "Search segments...",
   "noSegments": "No segments saved yet.",
   "noMatchingSegments": "No matching segments.",
   "split": "Split",

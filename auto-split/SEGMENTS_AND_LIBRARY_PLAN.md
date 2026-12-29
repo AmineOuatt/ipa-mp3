@@ -1,13 +1,13 @@
 # Plan: the segments window and the swipe to the library
 
-Branch: `feature/auto-split`. One commit for each step. The owner approved this design:
+Branch: `feature/auto-split`. Steps 1 and 2 change the same page, so they are one commit. The owner approved this design:
 
 ![The segments window and the swipe to the library](segments-library-design.png)
 
 | Step | Status |
 |---|---|
-| 1. The segments window | To do |
-| 2. The swipe to the library | To do |
+| 1. The segments window | Done |
+| 2. The swipe to the library | Done |
 | 3. All tests, and the app on an emulator | To do |
 
 ## Step 1. The segments window

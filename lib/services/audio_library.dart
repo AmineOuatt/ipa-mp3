@@ -7,7 +7,8 @@ import '../core/utils/file_names.dart';
 import '../models/models.dart';
 
 /// The saved audios and their groups. They are kept in the phone's storage.
-class AudioLibrary {
+/// Its listeners are told of a change when it is saved.
+class AudioLibrary extends ChangeNotifier {
   SharedPreferences? _prefs;
 
   List<SavedAudioEntry> audios = [];
@@ -40,6 +41,7 @@ class AudioLibrary {
   }
 
   Future<void> save() async {
+    notifyListeners();
     await _prefs?.setString(
       'library',
       jsonEncode(audios.map((e) => e.toJson()).toList()),

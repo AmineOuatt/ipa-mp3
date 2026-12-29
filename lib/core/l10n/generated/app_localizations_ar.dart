@@ -167,6 +167,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get savedSegments => 'المقاطع المحفوظة';
 
   @override
+  String get searchSegments => 'البحث في المقاطع...';
+
+  @override
   String get noSegments => 'لا توجد مقاطع محفوظة بعد.';
 
   @override

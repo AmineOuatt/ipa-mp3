@@ -52,11 +52,17 @@ class LoopButtons extends StatelessWidget {
     );
   }
 
-  Widget _buildButton(String label, VoidCallback onTap) => PillButton(
-    label: label,
-    onTap: onTap,
-    fontSize: 12,
-    horizontalPadding: 12,
+  /// It gets smaller where large text has no room.
+  Widget _buildButton(String label, VoidCallback onTap) => Flexible(
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: PillButton(
+        label: label,
+        onTap: onTap,
+        fontSize: 12,
+        horizontalPadding: 12,
+      ),
+    ),
   );
 }
 

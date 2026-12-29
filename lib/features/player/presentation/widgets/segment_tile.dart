@@ -39,7 +39,7 @@ class SegmentTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 3),
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.selected : AppColors.surface,
+        color: isSelected ? AppColors.selected : AppColors.menu,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isSelected ? AppColors.selectedBorder : AppColors.border,

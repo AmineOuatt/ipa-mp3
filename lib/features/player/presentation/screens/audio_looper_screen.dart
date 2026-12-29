@@ -21,6 +21,8 @@ import '../../../../services/download_service.dart';
 import '../../../../services/notification_service.dart';
 import '../../../../services/recitation_analyser.dart';
 import '../../../../shared/widgets/name_dialog.dart';
+import '../../../../shared/widgets/pull_up_sheet.dart';
+import '../../../../shared/widgets/side_panel.dart';
 import '../../../auto_split/auto_split_controller.dart';
 import '../../../auto_split/presentation/split_audio.dart';
 import '../../../auto_split/presentation/widgets/analysis_card.dart';
@@ -29,6 +31,7 @@ import '../../../downloads/presentation/screens/youtube_download_screen.dart';
 import '../../../downloads/presentation/widgets/download_message.dart';
 import '../../../library/presentation/widgets/group_dialogs.dart';
 import '../../../library/presentation/widgets/library_panel.dart';
+import '../../../library/presentation/widgets/library_sheet.dart';
 import '../../../quran/presentation/screens/quran_browser_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../widgets/loop_editor.dart';
@@ -69,6 +72,14 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
   /// The segment player repeats its segment itself.
   bool _isSegmentPlayerOpen = false;
   SegmentFilter _filter = SegmentFilter.all;
+
+  final GlobalKey<SidePanelState> _sidePanel = GlobalKey();
+
+  /// It is made once, because this screen is built again each time that the
+  /// position moves. The library tells it when it changes.
+  late final Widget _sideLibrary = _buildLibrary(
+    close: () => _sidePanel.currentState?.close(),
+  );
 
   final List<StreamSubscription> _subscriptions = [];
 
@@ -812,37 +823,41 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => StatefulBuilder(
-        builder: (context, setPanelState) => LibraryPanel(
-          library: _library,
-          onSelectAudio: (audio) {
-            Navigator.pop(context);
-            _openAudio(audio);
-          },
-          onDownloadAudio: _downloadAudio,
-          onOpenAudioSource: _openAudioSource,
-          onMoveAudio: _moveAudio,
-          onRenameAudio: _renameAudio,
-          onDeleteAudio: (audio) {
-            _deleteAudio(audio);
-            setPanelState(() {});
-          },
-          onCreateGroup: () {
-            Navigator.pop(context);
-            _createGroup();
-          },
-          onToggleGroup: (group) {
-            group.isExpanded = !group.isExpanded;
-            setPanelState(() {});
-          },
-          onAddAudiosToGroup: _addAudiosToGroup,
-          onRenameGroup: _renameGroup,
-          onDeleteGroup: (group) {
-            _updateLibrary(() => _library.deleteGroup(group));
-            setPanelState(() {});
-          },
+      builder: (context) => LibrarySheet(
+        builder: (controller) => _buildLibrary(
+          close: () => Navigator.pop(context),
+          scrollController: controller,
         ),
       ),
+    );
+  }
+
+  Widget _buildLibrary({
+    required VoidCallback close,
+    ScrollController? scrollController,
+  }) {
+    return LibraryPanel(
+      library: _library,
+      scrollController: scrollController,
+      onSelectAudio: (audio) {
+        close();
+        _openAudio(audio);
+      },
+      onDownloadAudio: _downloadAudio,
+      onOpenAudioSource: _openAudioSource,
+      onMoveAudio: _moveAudio,
+      onRenameAudio: _renameAudio,
+      onDeleteAudio: _deleteAudio,
+      onCreateGroup: () {
+        close();
+        _createGroup();
+      },
+      onToggleGroup: (group) =>
+          _updateLibrary(() => group.isExpanded = !group.isExpanded),
+      onAddAudiosToGroup: _addAudiosToGroup,
+      onRenameGroup: _renameGroup,
+      onDeleteGroup: (group) =>
+          _updateLibrary(() => _library.deleteGroup(group)),
     );
   }
 
@@ -852,89 +867,102 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: MainAppBar(
-        audioName: entry?.name,
-        onRename: () {
-          if (entry != null) _renameAudio(entry);
-        },
-        onOpenLibrary: _openLibrary,
-        onOpenYoutube: () => _openScreen(const YoutubeDownloadScreen()),
-        onOpenQuran: _openQuranBrowser,
-        onImport: _importAudio,
-        onOpenSettings: () => _openScreen(const SettingsScreen()),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  LoopEditor(
-                    waveform: _waveform,
-                    position: _position,
-                    duration: _duration,
-                    loopStart: _loopStart,
-                    loopEnd: _loopEnd,
-                    onSeek: _player.seek,
-                    onLoopChanged: _changeLoop,
-                  ),
-                  const SizedBox(height: 6),
-                  LoopButtons(
-                    isLooping: _isLooping,
-                    onToggleLooping: _toggleLooping,
-                    onSetStart: _startLoopHere,
-                    onReset: _resetLoop,
-                    onSetEnd: _endLoopHere,
-                    onSaveSegment: entry == null ? null : _saveSegment,
-                  ),
-                  const SizedBox(height: 8),
-                  PlayButtons(
-                    isPlaying: _isPlaying,
-                    onPrevious: _skipToPreviousAudio,
-                    onBack: () => _skipBy(-_skip),
-                    onTogglePlaying: _togglePlaying,
-                    onForward: () => _skipBy(_skip),
-                    onNext: _skipToNextAudio,
-                    lastButton: MushafButton(audio: entry, onOpen: _openMushaf),
-                  ),
-                  const SizedBox(height: 2),
-                  PlaybackProgress(
-                    position: _position,
-                    duration: _duration,
-                    onSeek: _seekInLoop,
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: SegmentList(
-                segments: entry?.segments ?? const [],
-                ayahs: entry?.ayahs,
-                selectedId: _selectedSegmentId,
-                filter: _filter,
-                onFilterChanged: (filter) => setState(() => _filter = filter),
-                splitButton: entry == null
-                    ? null
-                    : ListenableBuilder(
-                        listenable: _autoSplit,
-                        builder: (context, _) => SplitButton(
-                          onPressed: _autoSplit.audio == null
-                              ? _splitAudio
-                              : null,
-                        ),
-                      ),
-                card: AnalysisCard(controller: _autoSplit, openAudio: entry),
-                onOpen: _openSegment,
-                onRename: _renameSegment,
-                onDelete: _deleteSegment,
-                onMove: _moveSegment,
-              ),
-            ),
-          ],
+      body: SidePanel(
+        key: _sidePanel,
+        panel: _sideLibrary,
+        page: SafeArea(
+          top: false,
+          bottom: false,
+          child: PullUpSheet(
+            page: _buildPlayer(entry),
+            sheet: _buildSegments(entry),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildPlayer(SavedAudioEntry? entry) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MainAppBar(
+          audioName: entry?.name,
+          onRename: () {
+            if (entry != null) _renameAudio(entry);
+          },
+          onOpenLibrary: _openLibrary,
+          onOpenYoutube: () => _openScreen(const YoutubeDownloadScreen()),
+          onOpenQuran: _openQuranBrowser,
+          onImport: _importAudio,
+          onOpenSettings: () => _openScreen(const SettingsScreen()),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LoopEditor(
+                waveform: _waveform,
+                position: _position,
+                duration: _duration,
+                loopStart: _loopStart,
+                loopEnd: _loopEnd,
+                onSeek: _player.seek,
+                onLoopChanged: _changeLoop,
+              ),
+              const SizedBox(height: 6),
+              LoopButtons(
+                isLooping: _isLooping,
+                onToggleLooping: _toggleLooping,
+                onSetStart: _startLoopHere,
+                onReset: _resetLoop,
+                onSetEnd: _endLoopHere,
+                onSaveSegment: entry == null ? null : _saveSegment,
+              ),
+              const SizedBox(height: 8),
+              PlayButtons(
+                isPlaying: _isPlaying,
+                onPrevious: _skipToPreviousAudio,
+                onBack: () => _skipBy(-_skip),
+                onTogglePlaying: _togglePlaying,
+                onForward: () => _skipBy(_skip),
+                onNext: _skipToNextAudio,
+                lastButton: MushafButton(audio: entry, onOpen: _openMushaf),
+              ),
+              const SizedBox(height: 2),
+              PlaybackProgress(
+                position: _position,
+                duration: _duration,
+                onSeek: _seekInLoop,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSegments(SavedAudioEntry? entry) {
+    return SegmentList(
+      segments: entry?.segments ?? const [],
+      ayahs: entry?.ayahs,
+      selectedId: _selectedSegmentId,
+      filter: _filter,
+      onFilterChanged: (filter) => setState(() => _filter = filter),
+      splitButton: entry == null
+          ? null
+          : ListenableBuilder(
+              listenable: _autoSplit,
+              builder: (context, _) => SplitButton(
+                onPressed: _autoSplit.audio == null ? _splitAudio : null,
+              ),
+            ),
+      card: AnalysisCard(controller: _autoSplit, openAudio: entry),
+      onOpen: _openSegment,
+      onRename: _renameSegment,
+      onDelete: _deleteSegment,
+      onMove: _moveSegment,
     );
   }
 }

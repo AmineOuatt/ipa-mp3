@@ -1,13 +1,18 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../models/models.dart';
+import '../../../../shared/widgets/pull_up_sheet.dart';
 import '../../../../shared/widgets/search_box.dart';
+import '../../../../shared/widgets/sheet_handle.dart';
 import '../../../auto_split/presentation/split_texts.dart';
 import 'segment_filter.dart';
 import 'segment_tile.dart';
 
-/// The saved segments of the open audio, with a filter and a search box.
+/// The saved segments of the open audio, with a filter. It is in a
+/// [PullUpSheet]: when it fills the screen, it also has a search box.
 class SegmentList extends StatefulWidget {
   final List<LoopBookmark> segments;
 
@@ -50,39 +55,73 @@ class SegmentList extends StatefulWidget {
 }
 
 class _SegmentListState extends State<SegmentList> {
-  bool _isSearching = false;
-  String _searchQuery = '';
+  late final PullUpSheetState _sheet = PullUpSheet.of(context);
+  final TextEditingController _search = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _sheet.slide.addStatusListener(_onSlide);
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  /// The search ends when the main page is back.
+  void _onSlide(AnimationStatus status) {
+    if (!mounted) return;
+    if (status == AnimationStatus.reverse) _searchFocus.unfocus();
+    if (status.isDismissed && _search.text.isNotEmpty) setState(_search.clear);
+  }
+
+  void _openSearch() {
+    _sheet.open();
+    _searchFocus.requestFocus();
+  }
 
   /// The places in a shorter list are not those of the whole list.
   bool get _canMove =>
-      _searchQuery.isEmpty && widget.filter == SegmentFilter.all;
-
-  void _closeSearch() {
-    setState(() {
-      _isSearching = false;
-      _searchQuery = '';
-    });
-  }
+      _search.text.isEmpty && widget.filter == SegmentFilter.all;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final matches = widget.filter
         .of(widget.segments)
-        .where((s) => s.name.toLowerCase().contains(_searchQuery.toLowerCase()))
+        .where((s) => s.name.toLowerCase().contains(_search.text.toLowerCase()))
         .toList();
     final hasFilters = widget.segments.any((segment) => segment.kind != null);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
-            child: _buildHeader(l10n),
+        PullUpArea(
+          child: Column(
+            children: [
+              SheetHandle(onTap: _sheet.toggle),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: AnimatedBuilder(
+                    animation: _sheet.slide,
+                    builder: (context, _) => _buildHeader(l10n),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
+        if (widget.segments.isNotEmpty)
+          AnimatedBuilder(
+            animation: _sheet.slide,
+            builder: (context, _) => _buildSearch(l10n),
+          ),
         ?widget.card,
         if (hasFilters)
           Padding(
@@ -108,34 +147,31 @@ class _SegmentListState extends State<SegmentList> {
   }
 
   Widget _buildHeader(AppLocalizations l10n) {
+    final size = _sheet.slide.value;
     return Row(
       children: [
-        if (_isSearching)
-          Expanded(
-            child: SearchBox(
-              width: double.infinity,
-              hint: l10n.search,
-              onChanged: (value) => setState(() => _searchQuery = value),
-              onClose: _closeSearch,
-            ),
-          )
-        else ...[
-          Expanded(
-            child: Text(
-              l10n.savedSegments,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        Expanded(
+          child: Text(
+            l10n.savedSegments,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: lerpDouble(16, 20, size),
+              fontWeight: FontWeight.bold,
             ),
           ),
-          if (widget.segments.isNotEmpty)
-            IconButton(
+        ),
+        // The search box takes its place.
+        if (widget.segments.isNotEmpty && size < 1)
+          Opacity(
+            opacity: 1 - size,
+            child: IconButton(
               icon: const Icon(Icons.search, size: 20, color: Colors.grey),
               tooltip: l10n.search,
               visualDensity: VisualDensity.compact,
-              onPressed: () => setState(() => _isSearching = true),
+              onPressed: _openSearch,
             ),
-        ],
+          ),
         if (widget.splitButton != null) ...[
           const SizedBox(width: 6),
           widget.splitButton!,
@@ -144,12 +180,38 @@ class _SegmentListState extends State<SegmentList> {
     );
   }
 
+  /// The search box, which grows with the sheet.
+  Widget _buildSearch(AppLocalizations l10n) {
+    final size = _sheet.slide.value;
+    if (size == 0) return const SizedBox.shrink();
+    return ClipRect(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: size,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+          child: SearchBox(
+            hint: l10n.searchSegments,
+            controller: _search,
+            focusNode: _searchFocus,
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildList(AppLocalizations l10n, List<LoopBookmark> matches) {
     if (widget.segments.isEmpty) return _buildMessage(l10n.noSegments);
     if (matches.isEmpty) return _buildMessage(l10n.noMatchingSegments);
 
     return ReorderableListView.builder(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      padding: EdgeInsets.fromLTRB(
+        12,
+        4,
+        12,
+        8 + MediaQuery.paddingOf(context).bottom,
+      ),
       buildDefaultDragHandles: false,
       itemCount: matches.length,
       onReorder: (from, to) {

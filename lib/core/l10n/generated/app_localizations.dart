@@ -410,6 +410,12 @@ abstract class AppLocalizations {
   /// **'Saved Segments'**
   String get savedSegments;
 
+  /// No description provided for @searchSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'Search segments...'**
+  String get searchSegments;
+
   /// No description provided for @noSegments.
   ///
   /// In en, this message translates to:

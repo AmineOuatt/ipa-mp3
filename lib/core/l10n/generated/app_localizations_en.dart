@@ -167,6 +167,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedSegments => 'Saved Segments';
 
   @override
+  String get searchSegments => 'Search segments...';
+
+  @override
   String get noSegments => 'No segments saved yet.';
 
   @override

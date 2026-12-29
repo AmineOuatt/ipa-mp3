@@ -52,6 +52,7 @@
   "youtubeDownload": "تنزيل صوت من يوتيوب",
   "downloadPlaylist": "تنزيل قائمة تشغيل كاملة",
   "savedSegments": "المقاطع المحفوظة",
+  "searchSegments": "البحث في المقاطع...",
   "noSegments": "لا توجد مقاطع محفوظة بعد.",
   "noMatchingSegments": "لا توجد مقاطع مطابقة.",
   "split": "تقسيم",

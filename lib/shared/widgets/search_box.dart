@@ -2,53 +2,95 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 
-/// The small dark search box at the top of a list.
-class SearchBox extends StatelessWidget {
-  final double width;
+/// The dark search box at the top of a list.
+class SearchBox extends StatefulWidget {
+  /// Null for a larger box, as wide as its place, with a button that empties
+  /// it.
+  final double? width;
   final String hint;
   final ValueChanged<String> onChanged;
-
-  /// For a box that opens when it is needed: it is ready to type, and has a
-  /// button that closes it.
-  final VoidCallback? onClose;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
 
   const SearchBox({
     super.key,
-    required this.width,
+    this.width,
     this.hint = 'Search...',
     required this.onChanged,
-    this.onClose,
+    this.controller,
+    this.focusNode,
   });
 
   @override
+  State<SearchBox> createState() => _SearchBoxState();
+}
+
+class _SearchBoxState extends State<SearchBox> {
+  TextEditingController? _ownController;
+
+  TextEditingController get _controller =>
+      widget.controller ?? (_ownController ??= TextEditingController());
+
+  bool get _isLarge => widget.width == null;
+
+  @override
+  void dispose() {
+    _ownController?.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    _controller.clear();
+    widget.onChanged('');
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final iconSize = _isLarge ? 19.0 : 16.0;
+    final shape = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(_isLarge ? 22 : 20),
+      borderSide: BorderSide.none,
+    );
     return SizedBox(
-      width: width,
+      width: widget.width ?? double.infinity,
       child: TextField(
-        autofocus: onClose != null,
+        controller: _controller,
+        focusNode: widget.focusNode,
         decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
+          hintText: widget.hint,
+          hintStyle: TextStyle(
+            color: Colors.grey,
+            fontSize: _isLarge ? 14 : 13,
+          ),
           isDense: true,
-          prefixIcon: const Icon(Icons.search, size: 16, color: Colors.grey),
-          suffixIcon: onClose == null
-              ? null
-              : IconButton(
-                  icon: const Icon(Icons.close, size: 16, color: Colors.grey),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onClose,
-                ),
-          contentPadding: EdgeInsets.zero,
+          prefixIcon: Icon(Icons.search, size: iconSize, color: Colors.grey),
+          suffixIcon: _isLarge ? _buildClearButton() : null,
+          contentPadding: EdgeInsets.symmetric(vertical: _isLarge ? 12 : 0),
           filled: true,
           fillColor: AppColors.surfaceElevated,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(20),
-            borderSide: BorderSide.none,
-          ),
+          border: shape,
+          focusedBorder: _isLarge
+              ? shape.copyWith(
+                  borderSide: const BorderSide(color: AppColors.primary),
+                )
+              : null,
         ),
         style: const TextStyle(color: Colors.white, fontSize: 14),
-        onChanged: onChanged,
+        onChanged: widget.onChanged,
       ),
+    );
+  }
+
+  Widget _buildClearButton() {
+    return ValueListenableBuilder(
+      valueListenable: _controller,
+      builder: (context, value, _) => value.text.isEmpty
+          ? const SizedBox.shrink()
+          : IconButton(
+              tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+              icon: const Icon(Icons.close, size: 18, color: Colors.grey),
+              onPressed: _clear,
+            ),
     );
   }
 }
