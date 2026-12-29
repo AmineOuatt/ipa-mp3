@@ -9,7 +9,7 @@ Branch: `feature/auto-split`. Steps 1 and 2 change the same page, so they are on
 | 1. The segments window | Done |
 | 2. The swipe to the library | Done |
 | 3. Every page is left with a swipe | Done |
-| 4. All tests, and the app on an emulator | To do |
+| 4. All tests, and the app on an emulator | Done. See [RESULTS.md](RESULTS.md) |
 
 ## Step 1. The segments window
 

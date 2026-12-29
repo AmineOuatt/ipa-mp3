@@ -94,6 +94,7 @@ The application deeply mirrors the design language of popular music streaming ap
 The main screen is divided into two distinct zones to facilitate heavy interaction while ensuring navigation remains clear:
 - **Upper Workspace (Scrollable Area)**:
   - **Sticky Header**: Shows track context alongside a distinct `Import` button and library toggle.
+  - **Segments Window**: The line above the segments is pulled up, and they fill the screen, with a search bar and the filter.
   - **Segment List**: A sleek, scrollable list acting as the focal point. Each segment card features inline "Delete" and "Modify"(rename) actions so users do not have to dive into deep menus to manage their workspaces.
 - **Lower Control Deck (Fixed Bottom Bar)**:
   - **Visual Waveform**: Built into a rounded, gradient-backed card, it draws direct visual focus. The active loop boundary is heavily highlighted in green over the dark grey waveform, making the "A/B constraint" instantly readable.
@@ -111,4 +112,5 @@ When a user taps a saved segment, they are launched into an immersive "Now Playi
 ### 4. Interactive Details & Micro-Interactions
 - **Haptic Feedback**: The app utilizes `HapticFeedback.selectionClick()` and `HapticFeedback.mediumImpact()` liberally to give physical weight to slider snaps, boundary-setting, and loop toggles. 
 - **Seamless Recovery**: If an audio track completes naturally, the listener stream catches the `completed` state and instantly bounces the user back to the loop's start edge to provide unbroken playback.
+- **Swipes**: Every page follows the finger (`SwipeTransitionsBuilder` in the theme). A page opened with `fullscreenDialog: true` comes from below and is left with a swipe down. The others come from the side and are left with a swipe from left to right. On the main screen, this swipe brings the Audio Library (`SidePanel`). In Arabic the sides are the other way round.
 - **Modals**: Naming tracks/segments opens a high-contrast dark alert dialog, and accessing the library slides up a stylized Bottom Sheet covering 72% of the screen, mimicking modern iOS/Android native sheet behaviors.

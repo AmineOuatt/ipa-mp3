@@ -290,3 +290,26 @@ The app itself, on an Android 17 emulator with internet, with suwar of Maher Al 
 when a notification is closed ("Missing type parameter"). Nothing stopped working because of it.
 
 **For you to test on your phone:** a long surah with slow internet, and the mushaf of a 1-hour audio.
+
+## After v4.9: the segments window, the swipes and the new Warsh font
+
+All 192 tests pass, 23 of them new. They pull and let go slowly and quickly, in both directions, in
+English and in Arabic, and check that sliders and lists keep their own movements.
+
+The app itself, on an Android 17 emulator:
+
+| Test | Result |
+|---|---|
+| The line of the segments, or an empty spot, pulled up and down | The window follows the finger, and goes to the nearest end |
+| Search in the window, then the back button | Finds the segment. Only the window closes, not the app |
+| Swipe from left to right on the main page | The library comes in. On the sliders, only the slider moves |
+| A segment pulled down from the middle | The main page is seen behind it, and comes back. The audio goes on |
+| The same, for a segment opened from the window | Comes back to the window |
+| Pulled down on the mushaf | The mushaf scrolls. On the title, the page leaves |
+| Settings, YouTube, Quran and surahs, swipe to the right | They leave, one page at a time. A short, slow swipe does nothing |
+| Arabic | The same, from right to left |
+| The line of the library from the bottom | Follows the finger, to the full screen or closed |
+| Split and mushaf in Warsh, with the new font | All letters are there, and the green ayah is readable |
+| Memory used by the app | 125 MB |
+
+**For you to test on your phone:** how the swipes feel, on Android and on an iPhone.
