@@ -58,11 +58,11 @@ jobs:
           release_name: "MP360 Release ${{ github.ref_type == 'tag' && github.ref_name || 'v4.0' }}"
           overwrite: true
           body: |
-            ### MP360 Release v5.0
-            - **Segments window**: Pull the segments up by their line, or by any empty spot, and they fill the whole screen, with a search bar and the filter.
-            - **Library**: Swipe from left to right on the main page to open the library.
-            - **Swipe to go back**: Every page follows your finger. Pull a segment or the mushaf of the whole audio down to close it. Swipe the other pages from left to right. In Arabic, the sides are the other way round.
-            - **Warsh**: The mushaf in Warsh has a new font.
+            ### MP360 Release v5.1
+            - **YouTube works again**: Long videos, such as a whole surah, are downloaded completely. YouTube had started to refuse everything after the first minute.
+            - **Playlists**: Their videos are found again, also when there are more than 100.
+            - **Links**: Every link of the Share button works, also of Shorts, and of a video that is opened from a mix or a playlist.
+            - **Bad connection**: A download goes on from where the connection was lost, and it says why if it fails.
             - **Good to know**: Auto Split was tested with studio recordings on a PC. Very old recordings are not recognised, and noisy ones are less precise. Check the segments before you save them. The iPhone app needs iOS 15 or later.
             - **Update**: Android may refuse to install this version over an older one. Uninstalling the old one first deletes its library and segments.
 
@@ -104,10 +104,10 @@ jobs:
           release_name: "MP360 Release ${{ github.ref_type == 'tag' && github.ref_name || 'v4.0' }}"
           overwrite: true
           body: |
-            ### MP360 Release v5.0
-            - **Segments window**: Pull the segments up by their line, or by any empty spot, and they fill the whole screen, with a search bar and the filter.
-            - **Library**: Swipe from left to right on the main page to open the library.
-            - **Swipe to go back**: Every page follows your finger. Pull a segment or the mushaf of the whole audio down to close it. Swipe the other pages from left to right. In Arabic, the sides are the other way round.
-            - **Warsh**: The mushaf in Warsh has a new font.
+            ### MP360 Release v5.1
+            - **YouTube works again**: Long videos, such as a whole surah, are downloaded completely. YouTube had started to refuse everything after the first minute.
+            - **Playlists**: Their videos are found again, also when there are more than 100.
+            - **Links**: Every link of the Share button works, also of Shorts, and of a video that is opened from a mix or a playlist.
+            - **Bad connection**: A download goes on from where the connection was lost, and it says why if it fails.
             - **Good to know**: Auto Split was tested with studio recordings on a PC. Very old recordings are not recognised, and noisy ones are less precise. Check the segments before you save them. The iPhone app needs iOS 15 or later.
             - **Update**: Android may refuse to install this version over an older one. Uninstalling the old one first deletes its library and segments.
