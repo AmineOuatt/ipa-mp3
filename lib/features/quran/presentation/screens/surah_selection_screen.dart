@@ -90,7 +90,7 @@ class _SurahSelectionScreenState extends State<SurahSelectionScreen> {
 
   /// The file of a surah that is on the phone, in any place where this version
   /// of the app or an older one may have saved it.
-  File? _findFile(dynamic surah) {
+  File? _findFile(dynamic surah, String url) {
     final documents = _documentsPath;
     if (documents == null) return null;
 
@@ -101,6 +101,9 @@ class _SurahSelectionScreenState extends State<SurahSelectionScreen> {
     final folder = sanitizeFilename(widget.reciterName);
     final title = sanitizeFilename(_titleOf(surah));
     return [
+      File(
+        '$documents/audios/$folder/${recitationFilename(_titleOf(surah), url)}.mp3',
+      ),
       File('$documents/$oldName'),
       File('$documents/audios/$folder/$title.mp3'),
       File('$documents/audios/$title.mp3'),
@@ -264,7 +267,7 @@ class _SurahSelectionScreenState extends State<SurahSelectionScreen> {
   Widget _buildSurah(dynamic surah) {
     final id = surah['id'].toString();
     final url = '${widget.moshaf['server']}${id.padLeft(3, '0')}.mp3';
-    final file = _findFile(surah);
+    final file = _findFile(surah, url);
     final pathOrUrl = file?.path ?? url;
 
     return SurahTile(
@@ -273,9 +276,11 @@ class _SurahSelectionScreenState extends State<SurahSelectionScreen> {
       isExpanded: _expandedSurahId == id,
       isPlaying: _isPlayingPreview,
       isDownloaded: file != null,
-      download: _downloadService.findTask(
-        DownloadService.surahTaskId(widget.reciterName, id),
-      ),
+      download:
+          _downloadService.findTaskOf(url) ??
+          _downloadService.findTask(
+            DownloadService.surahTaskId(widget.reciterName, id),
+          ),
       onTap: () => _toggleSurah(id),
       onPreview: () => _togglePreview(pathOrUrl),
       onUse: () => _useAudio(surah, pathOrUrl),

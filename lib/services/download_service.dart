@@ -37,7 +37,9 @@ class DownloadService {
   /// The downloads that are running, by the id of their task.
   final Map<String, _RunningDownload> _running = {};
 
-  void Function(SavedAudioEntry entry)? onAudioDownloaded;
+  /// Receives an audio that is now on the phone, and the address it comes from.
+  /// The address is null if the file was there before.
+  void Function(SavedAudioEntry entry, String? url)? onAudioDownloaded;
   void Function(AudioGroup group)? onGroupCreated;
 
   Stream<List<DownloadTask>> get tasksStream => _tasksController.stream;
@@ -51,6 +53,17 @@ class DownloadService {
 
   DownloadTask? findTask(String id) =>
       _tasks.where((task) => task.id == id).firstOrNull;
+
+  /// The download of the audio at [url], if any.
+  DownloadTask? findTaskOf(String url) =>
+      _tasks.where((task) => task.url == url).firstOrNull;
+
+  /// Waits until [task] is done, or was stopped, or has failed.
+  Future<void> whenFinished(DownloadTask task) async {
+    while (task.isActive) {
+      await tasksStream.first;
+    }
+  }
 
   /// Marks the downloads that were cut off by closing the app as stopped.
   Future<void> init() async {
@@ -137,15 +150,69 @@ class DownloadService {
     );
   }
 
+  /// Downloads exactly the recitation that [audio] plays from the internet,
+  /// which then becomes the audio of the library. Goes on if it was stopped.
+  Future<DownloadTask> downloadOnlineAudio(SavedAudioEntry audio) async {
+    final url = audio.path;
+    final reciter = audio.sourceReciterName?.trim() ?? '';
+    final surah = audio.sourceSurahName?.trim() ?? '';
+    final hasSource = reciter.isNotEmpty && surah.isNotEmpty;
+    final title = hasSource ? '$reciter - $surah' : audio.name;
+    final filename = recitationFilename(title, url);
+    final sameFiles = [
+      '${(await _folder(reciter)).path}/$filename.mp3',
+      if (hasSource)
+        ...await _surahFiles(reciter, surah, audio.sourceSurahId ?? ''),
+    ];
+
+    final existing = findTaskOf(url);
+    if (existing != null && !existing.isCompleted) {
+      await resumeTask(existing.id);
+      return existing;
+    }
+    _tasks.remove(existing);
+    final task = DownloadTask(
+      id: url,
+      url: url,
+      title: title,
+      author: reciter,
+      groupName: reciter.isEmpty ? null : reciter,
+      customFilename: filename,
+      reading: audio.sourceReading,
+      sameFiles: sameFiles,
+    );
+    _enqueue(task);
+    return task;
+  }
+
+  /// Where the Quran browser saves a surah, alone or with all the others.
+  Future<List<String>> _surahFiles(
+    String reciter,
+    String surah,
+    String id,
+  ) async {
+    final folder = await _folder(reciter);
+    final playlist = await _findPlaylistFolder('quran_$reciter');
+    final alone = sanitizeFilename('$reciter - $surah');
+    final numbered = '${id.padLeft(3, '0')} - ${sanitizeFilename(surah)}';
+    return [
+      for (final path in {folder.path, ?playlist?.path})
+        for (final name in [alone, numbered]) '$path/$name.mp3',
+    ];
+  }
+
   /// Adds [task], or starts it again if it was already added.
   void _enqueue(DownloadTask task) {
-    final existing = findTask(task.id);
+    final existing = findTaskOf(task.url) ?? findTask(task.id);
     if (existing == null) {
       _tasks.add(task);
     } else if (existing.isActive) {
       return;
-    } else {
+    } else if (existing.url == task.url) {
       _restart(existing);
+    } else {
+      // Another recitation of the same surah.
+      _tasks[_tasks.indexOf(existing)] = task;
     }
     _notify();
     _processQueue();
@@ -327,7 +394,7 @@ class DownloadService {
     final newTasks = <DownloadTask>[];
     for (final (:task, :filename, :isDone) in tracks) {
       if (isDone) {
-        _createAudioEntry(task, '${folder.path}/$filename');
+        _createAudioEntry(task, '${folder.path}/$filename', null);
         continue;
       }
       final index = _tasks.indexWhere((other) => other.id == task.id);
@@ -578,8 +645,10 @@ class DownloadService {
   ) async {
     final file = File(path);
     final part = running.part = File('$path.part');
-    if (await file.exists() && await file.length() > _minSurahBytes) {
-      _complete(task, path);
+    if (task.sameFiles.isEmpty &&
+        await file.exists() &&
+        await file.length() > _minSurahBytes) {
+      _complete(task, path, isNew: false);
       return;
     }
 
@@ -596,11 +665,20 @@ class DownloadService {
 
     final goesOn = response.statusCode == 206;
     if (!goesOn) received = 0;
+    final contentLength = response.contentLength ?? 0;
+    task.totalBytes = contentLength + received;
+
+    final sameFile = await _findSameFile(task);
+    if (sameFile != null) {
+      client.close();
+      if (await part.exists()) await part.delete();
+      if (!task.isStopped) _complete(task, sameFile);
+      return;
+    }
+
     final sink = running.sink = part.openWrite(
       mode: goesOn ? FileMode.append : FileMode.write,
     );
-    final contentLength = response.contentLength ?? 0;
-    task.totalBytes = contentLength + received;
 
     await for (final data in response.stream) {
       if (task.isStopped) break;
@@ -614,6 +692,17 @@ class DownloadService {
 
     await _finishFile(part, file);
     _complete(task, path);
+  }
+
+  /// The file that is already the audio of [task], if any.
+  Future<String?> _findSameFile(DownloadTask task) async {
+    for (final path in task.sameFiles) {
+      final file = File(path);
+      if (await file.exists() && await file.length() == task.totalBytes) {
+        return path;
+      }
+    }
+    return null;
   }
 
   /// Downloads the first stream of a video that YouTube does not block.
@@ -740,14 +829,15 @@ class DownloadService {
     await part.rename(file.path);
   }
 
-  void _complete(DownloadTask task, String path) {
+  /// [isNew] is false if another recitation may have made the file at [path].
+  void _complete(DownloadTask task, String path, {bool isNew = true}) {
     task.savedFilePath = path;
     task.progress = 1.0;
     _setTaskStatus(task, DownloadStatus.completed);
-    _createAudioEntry(task, path);
+    _createAudioEntry(task, path, isNew ? task.url : null);
   }
 
-  void _createAudioEntry(DownloadTask task, String filePath) {
+  void _createAudioEntry(DownloadTask task, String filePath, String? url) {
     onAudioDownloaded?.call(
       SavedAudioEntry(
         path: filePath,
@@ -757,6 +847,7 @@ class DownloadService {
         playlistIndex: task.playlistIndex,
         sourceReading: task.reading,
       ),
+      url,
     );
   }
 }

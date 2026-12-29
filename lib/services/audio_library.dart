@@ -115,9 +115,15 @@ class AudioLibrary {
   }
 
   /// Adds an audio that was downloaded. If it is already in the library, it
-  /// keeps its name, its segments and its group.
-  void addDownloaded(SavedAudioEntry audio) {
-    final saved = find(audio.path);
+  /// keeps its name, its segments and its group. This is also so for the audio
+  /// that was played from [url], where the download comes from.
+  void addDownloaded(SavedAudioEntry audio, [String? url]) {
+    final file = find(audio.path);
+    final online = url == null ? null : find(url);
+    online?.moveTo(audio.path);
+    if (online != null && file != null) _join(online, file);
+
+    final saved = online ?? file;
     if (saved == null) {
       audios.add(audio);
     } else {
@@ -127,6 +133,17 @@ class AudioLibrary {
         ..playlistIndex ??= audio.playlistIndex;
     }
     _sort();
+  }
+
+  /// Puts [other], the same audio as [kept], into it.
+  void _join(SavedAudioEntry kept, SavedAudioEntry other) {
+    final ids = kept.segments.map((segment) => segment.id).toSet();
+    kept
+      ..segments.addAll(other.segments.where((s) => !ids.contains(s.id)))
+      ..ayahs ??= other.ayahs
+      ..groupId ??= other.groupId
+      ..playlistIndex ??= other.playlistIndex;
+    audios.removeWhere((audio) => identical(audio, other));
   }
 
   /// Adds the group of a download, if it is not there. It takes the place of

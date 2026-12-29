@@ -96,9 +96,7 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
   Future<void> _initApp() async {
     await _loadLibrary();
 
-    DownloadService.instance.onAudioDownloaded = (entry) {
-      if (mounted) _updateLibrary(() => _library.addDownloaded(entry));
-    };
+    DownloadService.instance.onAudioDownloaded = _onAudioDownloaded;
     DownloadService.instance.onGroupCreated = (group) {
       if (mounted) _updateLibrary(() => _library.addGroup(group));
     };
@@ -414,6 +412,50 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
     }
   }
 
+  void _onAudioDownloaded(SavedAudioEntry audio, String? url) {
+    if (!mounted) return;
+    final entry = _currentEntry;
+    _updateLibrary(() {
+      _library.addDownloaded(audio, url);
+      // Two entries of the same audio have become one.
+      if (entry != null) _currentEntry = _library.find(entry.path) ?? entry;
+    });
+    if (url != null && _currentEntry?.path == audio.path) _playFromFile(url);
+  }
+
+  /// The open audio, which was played from [url], goes on from its file.
+  Future<void> _playFromFile(String url) async {
+    final source = _player.audioSource;
+    final isPlayingUrl =
+        source is UriAudioSource &&
+        source.uri.toString() == url &&
+        _player.processingState != ProcessingState.idle;
+    if (!isPlayingUrl) return;
+
+    final entry = _currentEntry!;
+    final (start, end) = (_loopStart, _loopEnd);
+    try {
+      await _player.setAudioSource(
+        AudioSource.uri(audioUri(entry.path)),
+        initialPosition: _player.position,
+      );
+      if (!mounted) return;
+      // They were lost while the player had no audio.
+      setState(() {
+        _loopStart = start;
+        _loopEnd = end;
+      });
+      await publishNowPlayingMetadata(
+        id: entry.path,
+        title: entry.name,
+        artist: entry.sourceReciterName ?? 'MP360',
+        duration: _player.duration ?? _duration,
+      );
+    } catch (e) {
+      debugPrint('Error playing the downloaded file: $e');
+    }
+  }
+
   /// The player cannot read the sound of an audio, so the bars are random.
   void _drawWaveform() {
     final random = Random();
@@ -663,6 +705,8 @@ class _AudioLooperScreenState extends State<AudioLooperScreen> {
 
   void _deleteAudio(SavedAudioEntry audio) {
     if (_autoSplit.audio == audio) _autoSplit.cancel();
+    // Its download, if it was started from the library.
+    if (audio.isOnline) DownloadService.instance.removeTask(audio.path);
     _updateLibrary(() {
       _library.audios.remove(audio);
       if (_currentEntry == audio) {

@@ -15,6 +15,10 @@ class DownloadTask {
   /// The reading of the reciter, for a surah.
   final Reading? reading;
 
+  /// The files that may already be this audio. One of them is used if it is as
+  /// long as the audio on the internet.
+  final List<String> sameFiles;
+
   DownloadStatus status;
   double progress; // 0.0 to 1.0
   int downloadedBytes;
@@ -32,6 +36,7 @@ class DownloadTask {
     this.playlistIndex,
     this.customFilename,
     this.reading,
+    this.sameFiles = const [],
     this.status = DownloadStatus.pending,
     this.progress = 0.0,
     this.downloadedBytes = 0,

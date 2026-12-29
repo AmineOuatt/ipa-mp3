@@ -5,7 +5,10 @@ import 'loop_bookmark.dart';
 import 'reading.dart';
 
 class SavedAudioEntry {
-  final String path;
+  static const _lastPlace = 999999;
+
+  /// The address or the file that is played.
+  String path;
   String name;
   List<LoopBookmark> segments;
   String? groupId;
@@ -40,7 +43,13 @@ class SavedAudioEntry {
   int get sortIndex {
     if (playlistIndex != null) return playlistIndex!;
     final number = RegExp(r'^\d+').stringMatch(filenameOf(path));
-    return int.tryParse(number ?? '') ?? 999999;
+    return int.tryParse(number ?? '') ?? _lastPlace;
+  }
+
+  /// Plays from [file] from now on, and stays at its place in the lists.
+  void moveTo(String file) {
+    if (sortIndex != _lastPlace) playlistIndex ??= sortIndex;
+    path = file;
   }
 
   /// Copies the reciter and surah of [other], except those it does not have.
